@@ -1,6 +1,6 @@
 {
  "$comment": "Committed seed for wickedlabs.ai/data/products.json (the last fallback, src/lib/sources.mjs): a copy of the lab's own export (wickedlabs data/products.json, generated from its page) at the release it describes. Update it when the lab's export changes.",
- "asOf": "2026-11-29",
+ "asOf": "2026-11-30",
  "platformBadge": "Experiment",
  "products": [
   {
