@@ -16,7 +16,7 @@
     "test:connections": "node --test tests/explore-graph.test.mjs"
   },
   "dependencies": {
-    "astro": "^7.3.2",
+    "astro": "^7.5.1",
     "wicked-web": "github:mikeparcewski/wicked-web#db302caaad020a3af63e3f4776c52c97d0797af0"
   },
   "devDependencies": {
