@@ -31,7 +31,7 @@ for (const vp of VIEWPORTS) {
 
 test('production page carries no mockup or draft wording', async ({ page, request }) => {
   await page.goto('/connections/', { waitUntil: 'networkidle' });
-  await expect(page).toHaveTitle('Connections: writing and experiments · Mike Parcewski');
+  await expect(page).toHaveTitle('Interactive map: writing and experiments · Mike Parcewski');
   const text = await page.evaluate(() => document.body.innerText);
   expect(text).not.toMatch(/mockup|drafts for the operator|\(draft\)|Related, draft/i);
   // the 2026-11-02 hero is gone (the operator, 2026-11-05)

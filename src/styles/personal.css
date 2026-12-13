@@ -38,3 +38,6 @@ body.personal{font-size:16px;line-height:1.6;padding-top:56px}.personal::before,
 .factory-building,.factory-building::before,.factory-belt,.play-mark{border-color:var(--bits-color)}
 .play-mark{color:var(--bits-color)}.bits-art:hover .play-mark{background:var(--bits-color);color:var(--canvas)}
 @media(prefers-reduced-motion:reduce){.thread-path i::before{animation:none}}
+.desk-map-link{max-width:34ch;text-align:right}
+.desk-map-link p{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5}
+@media(max-width:700px){.desk-map-link{text-align:left}}

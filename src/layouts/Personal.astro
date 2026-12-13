@@ -4,8 +4,11 @@ import '../styles/personal.css';
 import favicon from 'wicked-web/design/brand/favicon.svg?url';
 import Topbar from 'wicked-web/components/Topbar.astro';
 import Footer from 'wicked-web/components/Footer.astro';
-const title = 'Mike Parcewski · Wicked Agile';
-const description = 'I put AI to work, lead the change, and write about what it takes. My writing on Medium, agent execution experiments at Wicked Labs, and interactive experiments at Wicked Bits.';
+const {
+  title = 'Mike Parcewski · Wicked Agile',
+  description = 'I put AI to work, lead the change, and write about what it takes. My writing on Medium, agent execution experiments at Wicked Labs, and interactive experiments at Wicked Bits.',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, 'https://wickedagile.com');
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -17,9 +20,9 @@ const description = 'I put AI to work, lead the change, and write about what it 
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:url" content="https://wickedagile.com/" />
+  <meta property="og:url" content={canonical} />
   <title>{title}</title>
-  <link rel="canonical" href="https://wickedagile.com/" />
+  <link rel="canonical" href={canonical} />
   <link rel="icon" href={favicon} type="image/svg+xml" />
   <script is:inline>
     (() => {
@@ -28,7 +31,7 @@ const description = 'I put AI to work, lead the change, and write about what it 
         document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
         document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f5f5f4' : '#121212';
         // Preserve shared links to the previous homepage's interactive map.
-        if (['thread','node','door','type','topic','learn','work','off','step'].some(k => q.has(k)) || location.hash === '#graph') {
+        if (location.pathname === '/' && (['thread','node','door','type','topic','learn','work','off','step'].some(k => q.has(k)) || location.hash === '#graph')) {
           location.replace('/connections/' + location.search + location.hash);
         }
       } catch {}

@@ -86,6 +86,14 @@ test('the shared header and full footer keep the family destinations within reac
 });
 
 test('the map and legacy shared links stay usable', async ({ page }) => {
+  await page.goto('/');
+  const origin = new URL(page.url()).origin;
+  await page.locator('footer').getByRole('link', { name: 'About Mike' }).click();
+  await expect(page).toHaveURL(origin + '/#about');
+  await page.getByRole('link', { name: 'Explore how I think' }).click();
+  await expect(page).toHaveURL(/\/explore\//);
+  await expect(page).toHaveTitle('Inside my head · Mike Parcewski');
+  await expect(page.locator('[data-connection-room]')).toHaveAttribute('data-ready', 'true');
   await page.goto('/?thread=checks&step=2#graph');
   await expect(page).toHaveURL(/\/connections\/\?thread=checks&step=2#graph/);
   await expect(page.locator('#graph')).toBeVisible();

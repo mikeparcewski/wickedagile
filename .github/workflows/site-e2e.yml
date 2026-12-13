@@ -43,6 +43,8 @@ jobs:
         run: npm ci
       - name: Graph build self-test (the build rules on broken inputs)
         run: npm run graph:selftest
+      - name: Connection paths and editorial graph
+        run: npm run test:connections
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Build the renamed-door copy (labels.work = Build, for the rename check)

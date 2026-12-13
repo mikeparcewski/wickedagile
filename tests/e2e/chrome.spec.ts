@@ -42,7 +42,7 @@ for (const [w, hgt] of [[1440, 700], [1280, 660], [820, 1180], [390, 844]] as [n
     }
     if (w === 1440) {
       const ln = await ev(pg, "var a=document.querySelector('header.topbar .wordmark');return [a.getAttribute('href'), a.getAttribute('aria-label'), !!document.querySelector('header nav.crumbs, header .pkg')]");
-      c.check('agile lockup: the Wicked Agile logo, to the page top, no path', same(ln, ['#top', 'Wicked Agile, home', false]), ln);
+      c.check('agile lockup: the Wicked Agile logo returns this subpage to the personal home', same(ln, ['/', 'Wicked Agile, home', false]), ln);
       const fl: any = await ev(pg, "var a=[...document.querySelectorAll('#nav a.family-ic')]; return [a.map(x=>x.getAttribute('href')), a[0].tagName, !!document.querySelector('header [aria-haspopup], header .dropdown-menu'), document.querySelectorAll('#nav a.family-sec, #nav .family-sep').length]");
       c.check('the flask is a plain link to the lab (no menu); bits, Medium, GitHub and the theme stay; no section links', same(fl[0], ['https://wickedlabs.ai/', 'https://bits.wickedagile.com/', 'https://medium.com/@mike.parcewski', 'https://github.com/mikeparcewski']) && fl[1] === 'A' && !fl[2] && fl[3] === 0, fl);
     }
