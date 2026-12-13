@@ -12,11 +12,12 @@
     "preview": "astro preview",
     "astro": "astro",
     "test:e2e": "playwright test",
-    "build:renamed": "node scripts/build-graph.mjs --door-work=Build && astro build --outDir dist-renamed && node scripts/build-graph.mjs"
+    "build:renamed": "node scripts/build-graph.mjs --door-work=Build && astro build --outDir dist-renamed && node scripts/build-graph.mjs",
+    "test:connections": "node --test tests/explore-graph.test.mjs"
   },
   "dependencies": {
     "astro": "^7.3.2",
-    "wicked-web": "github:mikeparcewski/wicked-web#ca4d0c0d8d338948c1aba113ab39bb3899a0a775"
+    "wicked-web": "github:mikeparcewski/wicked-web#58a2e950b5c9ebae83d0f78d2e966152e802f5ce"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1"

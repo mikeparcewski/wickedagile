@@ -13,11 +13,13 @@ async function labLinks(browser: Browser, baseURL: string) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const pg = await ctx.newPage();
   await pg.route('**/*', (r) => (new URL(r.request().url()).origin === new URL(baseURL).origin ? r.continue() : r.abort()));
-  await pg.goto(baseURL.replace(/\/$/, '') + '/', { waitUntil: 'load' });
-  const links: { href: string; card: string | null; where: string }[] = await pg.evaluate(() =>
+  await pg.goto(baseURL.replace(/\/$/, '') + '/connections/', { waitUntil: 'load' });
+  const links: { href: string; card: string | null; where: string; footerProject: string | null; allProjects: boolean }[] = await pg.evaluate(() =>
     [...document.querySelectorAll<HTMLAnchorElement>('a[href*="wickedlabs.ai"]')].map((a) => ({
       href: a.getAttribute('href') || '',
       card: a.closest<HTMLElement>('#work [data-node]')?.dataset.node ?? null,
+      footerProject: a.closest('.footer-projects') ? a.querySelector('.footer-project-name')?.textContent?.replace('↗','').trim() ?? null : null,
+      allProjects: a.classList.contains('footer-all-projects'),
       where: a.closest('#work') ? 'work' : a.closest('header') ? 'header' : a.closest('footer') ? 'footer' : 'page',
     })));
   await ctx.close();
@@ -35,6 +37,8 @@ test("every lab link the page renders is the lab itself or a product's view, #/<
   expect(links.filter((l) => l.where === 'work' && !l.card).length, "Work's own lab links").toBe(2);
   for (const l of links) {
     if (l.card) expect(l.href, `the ${l.card} card's lab link`).toBe(`${LAB}#/${l.card}`);
+    else if (l.footerProject) expect(l.href, `the footer’s ${l.footerProject} link`).toBe(`${LAB}#/${l.footerProject}`);
+    else if (l.allProjects) expect(l.href).toBe(`${LAB}#components`);
     else expect(l.href, `the ${l.where}'s lab link`).toBe(LAB);
   }
 });
@@ -59,6 +63,8 @@ test('every lab link opens the right lab view: a 200 page, the card\'s product, 
         // the lab renders an unknown route as its home page, so the view must be this product's own page
         const comp = await pg.locator('.cpage [data-open-parts][data-comp]').first().getAttribute('data-comp', { timeout: 15_000 }).catch(() => null);
         if (comp !== id) fails.push(`${at}: the lab shows ${comp ? `${comp}'s page` : 'no product page'}, not ${id}'s`);
+      } else if (href === `${LAB}#components`) {
+        if (!await pg.locator('#components').count()) fails.push(`${at}: the All projects section is missing`);
       } else if (href !== LAB) {
         fails.push(`${at}: not the lab page or a lab view (#/<id>)`);
       } else {

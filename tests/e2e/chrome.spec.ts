@@ -42,14 +42,14 @@ for (const [w, hgt] of [[1440, 700], [1280, 660], [820, 1180], [390, 844]] as [n
     }
     if (w === 1440) {
       const ln = await ev(pg, "var a=document.querySelector('header.topbar .wordmark');return [a.getAttribute('href'), a.getAttribute('aria-label'), !!document.querySelector('header nav.crumbs, header .pkg')]");
-      c.check('agile lockup: the Wicked Agile logo, to the page top, no path', same(ln, ['#top', 'Wicked Agile, home', false]), ln);
+      c.check('agile lockup: the Wicked Agile logo returns this subpage to the personal home', same(ln, ['/', 'Wicked Agile, home', false]), ln);
       const fl: any = await ev(pg, "var a=[...document.querySelectorAll('#nav a.family-ic')]; return [a.map(x=>x.getAttribute('href')), a[0].tagName, !!document.querySelector('header [aria-haspopup], header .dropdown-menu'), document.querySelectorAll('#nav a.family-sec, #nav .family-sep').length]");
       c.check('the flask is a plain link to the lab (no menu); bits, Medium, GitHub and the theme stay; no section links', same(fl[0], ['https://wickedlabs.ai/', 'https://bits.wickedagile.com/', 'https://medium.com/@mike.parcewski', 'https://github.com/mikeparcewski']) && fl[1] === 'A' && !fl[2] && fl[3] === 0, fl);
     }
     const ft: any = await ev(pg, "var f=document.querySelectorAll('footer'),r=f[0]&&f[0].getBoundingClientRect();return [f.length, f[0]&&f[0].className, !!document.querySelector('footer.family-byline, footer.byline'), r?[Math.round(r.left), Math.round(r.right)]:null, f[0]&&f[0].parentElement.tagName]");
     c.check(`${w}x${hgt}: one footer, the family footer, spanning the page after the four frames`, ft[0] === 1 && /\bfooter\b/.test(ft[1]) && !ft[2] && ft[3][0] <= 1 && ft[3][1] >= w - 1 && ft[4] === 'BODY', ft);
     // review r1: the skip link, once focused, shows above the fixed header
-    await pg.goto(baseURL!.replace(/\/$/, '') + '/'); await pg.waitForTimeout(200); await pg.keyboard.press('Tab');
+    await pg.goto(baseURL!.replace(/\/$/, '') + '/connections/'); await pg.waitForTimeout(200); await pg.keyboard.press('Tab');
     const sk: any = await ev(pg, "var a=document.activeElement,r=a.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [a.className, !!hit&&(hit===a||a.contains(hit)), r.top>=0]");
     c.check(`${w}x${hgt}: the first Tab shows the skip link, above the header`, sk[0] === 'skip' && sk[1] && sk[2], sk);
     if (w === 1440) {   // review r2: a resize that hides nothing leaves focus on the (fixed) skip link

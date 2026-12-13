@@ -306,7 +306,7 @@
   "delete-the-screen": "Delete the Screen"
  },
  "layout": {
-  "$comment": "grid units: Learn sky columns 0..6.6, rows 0..5.0; Work stations sit on a fixed right shore (rows only). Label sides are chosen so that no route ever leaves a station on its label's side. Learn items without a position (a new essay) take the next free tray slot; beyond the tray they appear in the Learn list only.",
+  "$comment": "grid units: Learn sky columns 0..6.6, rows 0..5.0; Work stations sit on a fixed right shore (rows only). Label sides are chosen so that no route ever leaves a station on its label's side. An optional fourth position value overrides the label side on phones. Learn items without a position (a new essay) take the next free tray slot; beyond the tray they appear in the Learn list only.",
   "cols": 6.6,
   "rows": 5.0,
   "learn": {
@@ -370,12 +370,14 @@
    [
     5.9,
     0.3,
-    "below"
+    "below",
+    "above"
    ],
    [
     5.9,
     1.15,
-    "below"
+    "below",
+    "left"
    ]
   ],
   "work": {

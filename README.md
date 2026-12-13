@@ -9,19 +9,15 @@ __      _(_) ___| | _____  __| | __ _  __ _(_) | ___
 
 # wickedagile.com
 
-The company site: **not just explaining agentic, but bringing the receipts.** Essays and interactive pieces on AI
-and how software gets built, each one a thread into the wicked tools that do the work and keep the record. Four
-frames that snap:
+Mike Parcewski’s personal home: writing on Medium, experiments at Wicked Labs and Wicked Bits, and the connections between them.
 
-| Frame | What |
-|---|---|
-| `#home` | The hero: the decided headline and sub-line (the curated file's `hero`) and the braid art, drawn in code. Its Work line runs on to "Follow a thread". |
-| `#graph` | "Follow a thread": the map of Learn (left) and Work (right), with the threads as coloured routes. The thread questions, the Learn and Work checkboxes, the type pills, the side panel (a strip and a Details sheet on phones). |
-| `#learn` | The writing and the bits, newest first: the featured piece, cards with covers drawn in code, Show all. |
-| `#work` | The lab's showcase: wicked-studio and the Wicked AI Platform placeholder, crew, garden and estate, Get started with Copy, Under the hood. |
+The homepage moves from Mike’s introduction through thinking, writing, practice, and background. The three newest Medium essays and the two peer experiments each have their own section. It keeps the Wicked typography, dark/light themes, and a complete no-JavaScript reading path. The five main sections fill the viewport below the shared header and snap into place. The footer uses its natural content height. Longer reading sections scroll within their own topic; native scroll chaining moves onward at the boundary. The thinking canvas fits a single screen. “Follow this thought” opens its connection notes in a side panel on desktop or a bottom sheet on phones, and “More ideas” opens the endpoint picker. Section links reset that topic to its beginning. `src/styles/chapters.css` owns the frame layout, and `tests/e2e/chapters.spec.ts` checks isolation, overflow access, wheel/keyboard navigation, and section links.
 
-The header is wicked-web's family `Topbar` (`here="agile"`) and the footer is the family `Footer`. The site is the
-build of the approved design (`DES-SITES-V2` rev 10.2-final, build brief B3).
+**`/#thinking`** is “A look inside my head,” embedded in the homepage. Three starting thoughts lead into a visual field of ideas, essays, tools, and Bits. Visitors can try another path, choose or drag points, and send a pulse directly on the canvas. The reading overlay holds the explained steps and share link, with Escape, focus containment, and focus restoration. Short screens use a compact path that keeps every stop visible. The introduction and footer link directly to this section. `/explore/` redirects here while preserving previously shared route parameters; without JavaScript, it provides a link home.
+
+`src/components/ThinkingExplorer.astro` renders the experience. `src/data/explore.mjs` holds the editorial connections; each edge has an explanation. `src/lib/connection-paths.mjs` finds short routes through those explicit connections. No runtime AI or external fetch is involved. `npm run test:connections` checks every selectable pair, and `tests/e2e/explore.spec.ts` covers the interactions, responsive layouts, themes, copied links, keyboard use, dragging, and no-JavaScript fallback.
+
+The previous interactive map remains at **`/connections/`** for existing shared links; it is not the promoted explorer. It retains the four frames (intro, graph, writing/bits, and Labs showcase), filters, threads, keyboard navigation, and detail panels. Previously shared map query links from the home route redirect to the new path. The graph’s source and behavior documentation below apply to that page.
 
 ## How it's built
 
@@ -90,3 +86,9 @@ Linux against the seed build:
 GitHub Pages, from `.github/workflows/pages.yml`: on every push to `main`, nightly (so a new post or bit publishes
 without a PR) and by hand. The deploy build fetches the live sources, runs the graph build and the layout audit
 (the oracle and the frame rule), then publishes `dist/`. The custom domain is `public/CNAME` (`wickedagile.com`).
+
+## Profile preview (December 2026)
+
+The homepage introduces Mike, embeds “A look inside my head,” keeps “What I’m writing” as a section for Medium essays, and presents Wicked Labs and Wicked Bits under “What I’m putting into practice.” The explorer explains how the work connects; writing and practice provide direct destinations. Existing map URLs still resolve at `/connections/`, where the legacy behavior tests run.
+
+This change is held on a review branch. Do not merge it or deploy it until Mike approves the site preview. Local preview: `npm ci`, `npm run build`, then `ASTRO_PREVIEW_BACKGROUND=1 npm run preview -- --host 127.0.0.1 --port 4336`. The profile homepage has responsive, keyboard, theme, no-JavaScript, and legacy-link checks in `tests/e2e/personal.spec.ts`.

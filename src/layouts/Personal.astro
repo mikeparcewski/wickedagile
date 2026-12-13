@@ -1,0 +1,49 @@
+---
+import 'wicked-web/styles/tokens.css';
+import '../styles/personal.css';
+import '../styles/chapters.css';
+import favicon from 'wicked-web/design/brand/favicon.svg?url';
+import Topbar from 'wicked-web/components/Topbar.astro';
+import Footer from 'wicked-web/components/Footer.astro';
+const {
+  title = 'Mike Parcewski · Wicked Agile',
+  description = 'I put AI to work, lead the change, and write about what it takes. My writing on Medium, agent execution experiments at Wicked Labs, and interactive experiments at Wicked Bits.',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, 'https://wickedagile.com');
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#121212" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <title>{title}</title>
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href={favicon} type="image/svg+xml" />
+  <script is:inline>
+    (() => {
+      try {
+        const q = new URLSearchParams(location.search), theme = q.get('theme') || localStorage.getItem('wa-theme-v3');
+        document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f5f5f4' : '#121212';
+        // Preserve shared links to the previous homepage's interactive map.
+        if (location.pathname === '/' && (['thread','node','door','type','topic','learn','work','off','step'].some(k => q.has(k)) || location.hash === '#graph')) {
+          location.replace('/connections/' + location.search + location.hash);
+        }
+      } catch {}
+    })();
+  </script>
+</head>
+<body class="personal">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <Topbar here="agile" repo="https://github.com/mikeparcewski" />
+  <slot />
+  <Footer overview repo="https://github.com/mikeparcewski/wickedagile" />
+  <script src="../scripts/chapters.ts"></script>
+</body>
+</html>

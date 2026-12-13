@@ -19,7 +19,7 @@ for (const vp of VIEWPORTS) {
       if (u.protocol.startsWith('http') && u.origin !== new URL(baseURL!).origin) remote.push(r.url());
     });
     await page.setViewportSize(vp);
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/connections/', { waitUntil: 'networkidle' });
 
     await expect(page.locator('h1').first()).toHaveText('Not just explaining agentic, but bringing the receipts.');
     for (const id of ['graph', 'learn', 'work']) await expect(page.locator(`#${id}`)).toHaveCount(1);
@@ -30,19 +30,19 @@ for (const vp of VIEWPORTS) {
 }
 
 test('production page carries no mockup or draft wording', async ({ page, request }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
-  await expect(page).toHaveTitle('Wicked Agile: not just explaining agentic, but bringing the receipts');
+  await page.goto('/connections/', { waitUntil: 'networkidle' });
+  await expect(page).toHaveTitle('Interactive map: writing and experiments · Mike Parcewski');
   const text = await page.evaluate(() => document.body.innerText);
   expect(text).not.toMatch(/mockup|drafts for the operator|\(draft\)|Related, draft/i);
   // the 2026-11-02 hero is gone (the operator, 2026-11-05)
   expect(text).not.toMatch(/we write about the work|the tools are the receipts/i);
   // nor in the page's data (the graph JSON the map reads ships the hero's comment too)
-  expect(await (await request.get('/')).text()).not.toMatch(/we write about the work|the tools are the receipts/i);
+  expect(await (await request.get('/connections/')).text()).not.toMatch(/we write about the work|the tools are the receipts/i);
   await expect(page.locator('.draft')).toHaveCount(0);
 });
 
 test('header links go to the live family sites', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/connections/', { waitUntil: 'networkidle' });
   const hrefs = await page.locator('header a[href^="http"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs).toContain('https://wickedlabs.ai/');
   expect(hrefs.some((h) => h?.startsWith('https://bits.wickedagile.com'))).toBe(true);
@@ -51,20 +51,20 @@ test('header links go to the live family sites', async ({ page }) => {
 test('header carries no section links (operator, 2026-11-03)', async ({ page }) => {
   for (const vp of [{ width: 1440, height: 700 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(vp);
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/connections/', { waitUntil: 'networkidle' });
     await expect(page.locator('header a[href^="#graph"], header a[href^="#learn"], header a[href^="#work"]')).toHaveCount(0);
     await expect(page.locator('header .nsep')).toHaveCount(0);
   }
 });
 
 
-test('footer is the family footer the other sites carry (operator, 2026-11-03)', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+test('the connections page carries the shared personal-site directory footer', async ({ page }) => {
+  await page.goto('/connections/', { waitUntil: 'networkidle' });
   const f = page.locator('footer.footer');
   await expect(f).toHaveCount(1);
   await expect(page.locator('footer.byline')).toHaveCount(0);
-  for (const name of ['studio', 'crew', 'garden', 'estate', 'bits']) await expect(f.locator('.footer-links a', { hasText: name })).toHaveCount(1);
-  for (const head of ['Experience', 'Control', 'Capability', 'Foundation', 'Media']) await expect(f.locator('.footer-col-head', { hasText: head })).toHaveCount(1);
+  for (const name of ['Wicked Agile', 'Wicked Labs', 'Wicked Bits']) await expect(f.locator('.footer-group-title', { hasText: name })).toHaveCount(1);
+  await expect(f.locator('.footer-projects a')).toHaveCount(4);
   // it spans the page, as on the family sites
   const box = await f.boundingBox();
   expect(box!.x).toBeLessThanOrEqual(1);
@@ -73,7 +73,7 @@ test('footer is the family footer the other sites carry (operator, 2026-11-03)',
 for (const vp of [{ width: 1440, height: 700 }, { width: 1280, height: 660 }, { width: 390, height: 844 }]) {
   test(`the hero's Work line runs on and ends beside "Follow a thread" at ${vp.width}x${vp.height} (operator, 2026-11-03)`, async ({ page }) => {
     await page.setViewportSize(vp);
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/connections/', { waitUntil: 'networkidle' });
     const end = await page.evaluate(() => {
       const c = document.querySelector('.braid-run circle.cap') as SVGCircleElement | null;
       const h = document.getElementById('gh')!.getBoundingClientRect();
@@ -92,14 +92,14 @@ for (const vp of [{ width: 1440, height: 700 }, { width: 1280, height: 660 }, { 
 }
 
 test('the map has no Video filter and no video placeholders (operator, 2026-11-03)', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/connections/', { waitUntil: 'networkidle' });
   await expect(page.locator('[data-pill="video"]')).toHaveCount(0);
   for (const id of ['article', 'bit', 'repository', 'other']) await expect(page.locator(`[data-pill="${id}"]`)).toHaveCount(1);
   expect(await page.evaluate(() => /Video/.test(document.querySelector('#graph')!.textContent || '') || /none yet/i.test(document.body.innerText))).toBe(false);
 });
 
 test('media queries use max-width/min-width, which Safari before 16.4 understands (wickedagile#71)', async ({ request }) => {
-  const html = await (await request.get('/')).text();
+  const html = await (await request.get('/connections/')).text();
   // the page's own HTML and every stylesheet it links (the Astro build bundles its CSS into /_astro/*.css)
   // every <link rel=stylesheet>, whatever the attribute order; there must be at least one (or the check reads nothing)
   const sheets = [...html.matchAll(/<link\b[^>]*>/g)].map((m) => m[0]).filter((t) => /\brel="?stylesheet\b/.test(t)).map((t) => (t.match(/\bhref="([^"]+)"/) || [])[1]).filter(Boolean) as string[];

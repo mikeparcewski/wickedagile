@@ -33,7 +33,7 @@ for (const size of SIZES) {
 
     test('the hero braid: its dots hold off screen and carry on when the hero is back', async ({ page }) => {
       test.setTimeout(45_000);
-      await page.goto('/');
+      await page.goto('/connections/');
       expect(await braidPaused(page), 'the dots travel on load').toBe(false);
       await place(page, '#home', 'off');
       expect(await braidPaused(page), 'off screen, the braid is paused').toBe(true);
@@ -52,7 +52,7 @@ for (const size of SIZES) {
 
     test('a thread lighting up holds off screen and carries on when the map is back', async ({ page }) => {
       test.setTimeout(45_000);
-      await page.goto('/');
+      await page.goto('/connections/');
       await place(page, '#graph', 'on');
       await lightLongest(page);
       await page.mouse.move(0, 0);
@@ -65,7 +65,7 @@ for (const size of SIZES) {
 
     test('a hidden tab holds a thread lighting up; visible again, it carries on', async ({ page }) => {
       test.setTimeout(45_000);
-      await page.goto('/');
+      await page.goto('/connections/');
       await place(page, '#graph', 'on');
       await lightLongest(page);
       await setHidden(page, true);
@@ -82,7 +82,7 @@ for (const size of SIZES) {
     test('the idle tour stops when the map leaves and starts again once it is back', async ({ page }) => {
       test.skip(size.width < 1024, 'the tour does not run on a phone');
       test.setTimeout(90_000);
-      await page.goto('/');
+      await page.goto('/connections/');
       await place(page, '#graph', 'on');
       // the tour starts once the map is in view (its own observer reports it a moment after the scroll)
       await expect.poll(() => page.evaluate(() => (window as unknown as { __map: { tour: () => boolean; touring: () => boolean } }).__map.tour() || (window as unknown as { __map: { touring: () => boolean } }).__map.touring()), { message: 'the tour starts' }).toBe(true);
