@@ -43,9 +43,7 @@ const canonical = new URL(Astro.url.pathname, 'https://wickedagile.com');
   <a class="skip-link" href="#main">Skip to content</a>
   <Topbar here="agile" repo="https://github.com/mikeparcewski" />
   <slot />
-  <div class="chapter chapter-footer" tabindex="0" role="region" aria-label="Site footer">
-    <Footer overview repo="https://github.com/mikeparcewski/wickedagile" />
-  </div>
+  <Footer overview repo="https://github.com/mikeparcewski/wickedagile" />
   <script src="../scripts/chapters.ts"></script>
 </body>
 </html>

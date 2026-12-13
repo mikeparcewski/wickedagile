@@ -8,8 +8,8 @@ for (const [width,height] of viewports) for (const theme of ['dark','light']) {
     await page.goto('/?theme='+theme);
     await expect(page.locator('[data-connection-room]')).toHaveAttribute('data-ready','true');
     const chapters=page.locator('.chapter');
-    await expect(chapters).toHaveCount(6);
-    for(let i=0;i<6;i++) {
+    await expect(chapters).toHaveCount(5);
+    for(let i=0;i<5;i++) {
       const chapter=chapters.nth(i);
       await chapter.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
       await expect.poll(async()=>Math.abs((await chapter.boundingBox())!.y-56)).toBeLessThan(1);
