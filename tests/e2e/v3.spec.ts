@@ -58,13 +58,13 @@ test('header carries no section links (operator, 2026-11-03)', async ({ page }) 
 });
 
 
-test('footer is the family footer the other sites carry (operator, 2026-11-03)', async ({ page }) => {
+test('the connections page carries the shared personal-site directory footer', async ({ page }) => {
   await page.goto('/connections/', { waitUntil: 'networkidle' });
   const f = page.locator('footer.footer');
   await expect(f).toHaveCount(1);
   await expect(page.locator('footer.byline')).toHaveCount(0);
-  for (const name of ['studio', 'crew', 'garden', 'estate', 'bits']) await expect(f.locator('.footer-links a', { hasText: name })).toHaveCount(1);
-  for (const head of ['Experience', 'Control', 'Capability', 'Foundation', 'Media']) await expect(f.locator('.footer-col-head', { hasText: head })).toHaveCount(1);
+  for (const name of ['Wicked Agile', 'Wicked Labs', 'Wicked Bits']) await expect(f.locator('.footer-group-title', { hasText: name })).toHaveCount(1);
+  await expect(f.locator('.footer-projects a')).toHaveCount(4);
   // it spans the page, as on the family sites
   const box = await f.boundingBox();
   expect(box!.x).toBeLessThanOrEqual(1);

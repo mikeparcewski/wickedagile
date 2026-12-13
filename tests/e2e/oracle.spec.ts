@@ -74,3 +74,36 @@ for (const [w, h] of VPS) {
     expect(bad).toEqual([]);
   });
 }
+
+// Exercise a full new-essay tray even when CI builds from the older committed feed.
+// It previously put the second essay's phone number over The Work's mark and thread halo.
+test('two new essays keep their labels clear of the routes and marks', async ({ browser, baseURL }) => {
+  const fixture = structuredClone(G);
+  const removed = new Set(fixture.nodes.filter((n: any) => n.type === 'essay' && !n.threads.length).map((n: any) => n.id));
+  // Keep the server-rendered reading list consistent; move its uncurated essays out of the map.
+  fixture.nodes.forEach((n: any) => { if (removed.has(n.id)) n.listOnly = true; });
+  for (const id of removed) delete fixture.layout.learn[id as string];
+  const sample = fixture.nodes.find((n: any) => n.type === 'essay');
+  const added = ['new-essay-one', 'new-essay-two'].map((id, i) => {
+    fixture.layout.learn[id] = [...fixture.layout.tray[i]];
+    return { ...sample, id, title: `A new essay about decisions ${i + 1}`, mapLabel: `New essay ${i + 1}`, threads: [], topics: [], url: `https://example.invalid/${id}` };
+  });
+  fixture.nodes.unshift(...added);
+  for (const width of [360, 390, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: 740 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.route('**/connections/', async route => {
+      const response = await route.fetch();
+      const html = await response.text();
+      const data = JSON.stringify(fixture).replace(/</g, '\\u003c');
+      await route.fulfill({ response, body: html.replace(/(<script[^>]*id="graph-data"[^>]*>)[\s\S]*?(<\/script>)/, (_all, start, end) => start + data + end) });
+    });
+    await page.goto(baseURL + '/connections/');
+    await page.evaluate(() => document.fonts.ready);
+    for (const selection of [null, 'the-work', 'new-essay-one', 'new-essay-two']) {
+      await ev(page, `__map.choose(null);${selection ? `__map.select('${selection}')` : ''}`);
+      expect(await ev(page, 'return __audit()'), `${width}px, ${selection || 'overview'}`).toEqual([]);
+    }
+    await context.close();
+  }
+});

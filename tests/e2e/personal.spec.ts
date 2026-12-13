@@ -12,7 +12,7 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ['dark', 'light']
     });
     await page.goto('/?theme=' + theme);
     await expect(page).toHaveTitle('Mike Parcewski · Wicked Agile');
-    await expect(page.locator('h1')).toContainText('I build software.');
+    await expect(page.locator('h1')).toContainText('I put AI to work.');
     await expect(page.locator('.experiment')).toHaveCount(2);
     await expect(page.locator('.essay-row')).toHaveCount(3);
     expect(await page.locator('.essay-row h3 a').evaluateAll(as => as.every(a => a.getAttribute('href')?.startsWith('https://medium.com/@mike.parcewski/')))).toBe(true);
@@ -25,7 +25,7 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ['dark', 'light']
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
     // Check layout bounds as well as document width (overflow-x:clip must not hide errors).
-    const clipped = await page.locator('main a:visible,main button:visible,main h1,main h2,main h3').evaluateAll(els => els.filter(e => { const r=e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth+1; }).map(e=>e.textContent));
+    const clipped = await page.locator('main a:visible,main button:visible,main h1,main h2,main h3,footer a:visible').evaluateAll(els => els.filter(e => { const r=e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth+1; }).map(e=>e.textContent));
     expect(clipped).toEqual([]);
     expect(errors).toEqual([]); expect(external).toEqual([]);
     await page.goto('/?theme=' + theme);
@@ -43,7 +43,11 @@ test('keyboard selection, skip link, and theme persistence', async ({ page }) =>
   await button.focus(); await page.keyboard.press('Enter');
   await expect(page.locator('#thread-evidence')).toBeVisible();
   await expect(page.getByRole('status')).toContainText('What counts as proof?');
-  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+  await page.getByRole('button', { name: 'Pull another thread' }).click();
+  await expect(page.locator('#thread-reality')).toBeVisible();
+  await page.getByRole('button', { name: 'Pull another thread' }).click();
+  await expect(page.locator('#thread-authority')).toBeVisible();
+  await page.locator('#themeBtn').click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
@@ -58,11 +62,34 @@ test('all content and destinations remain available without JavaScript', async (
   await context.close();
 });
 
+test('the shared header and full footer keep the family destinations within reach', async ({ page }) => {
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    if (width < 1024) await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    for (const name of ['Wicked Labs', 'Media: wicked bits (opens in a new tab)', 'Medium (opens in a new tab)', 'GitHub (opens in a new tab)']) {
+      await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    if (width < 1024) {
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('button', { name: 'Menu', exact: true })).toHaveAttribute('aria-expanded', 'false');
+    }
+    const footer = page.locator('footer.footer');
+    await footer.scrollIntoViewIfNeeded();
+    for (const name of ['Wicked Agile', 'Wicked Labs', 'Wicked Bits']) await expect(footer.locator('.footer-group-title', { hasText: name })).toBeVisible();
+    await expect(footer.locator('.footer-projects a')).toHaveCount(4);
+    await expect(footer.locator('.footer-bits > p')).toHaveText('Telling stories a different way.');
+    await expect(footer.locator('.footer-promo')).toHaveAttribute('href', 'https://bits.wickedagile.com/the-work-factory/');
+    expect(await footer.locator('a').evaluateAll(as => as.every(a => { const r=a.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }))).toBe(true);
+  }
+});
+
 test('the map and legacy shared links stay usable', async ({ page }) => {
   await page.goto('/?thread=checks&step=2#graph');
   await expect(page).toHaveURL(/\/connections\/\?thread=checks&step=2#graph/);
   await expect(page.locator('#graph')).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://wickedagile.com/connections/');
   await page.getByRole('link', { name: 'Back to Mike’s home' }).click();
-  await expect(page.locator('h1')).toContainText('I build software.');
+  await expect(page.locator('h1')).toContainText('I put AI to work.');
 });

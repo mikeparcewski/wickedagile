@@ -49,16 +49,17 @@ function measure(){var g=$('gwrap'),W=g.clientWidth,H=g.clientHeight,ph=phone(),
  $('shoreR').style.left=(workX-6)+'px';}
 function spanMap(b0,b1,size,mag){b0=Math.max(0,b0);b1=Math.min(size,b1);var w=b1-b0;if(w<=0)return null;var w2=Math.min(w*mag,size*0.84,size-0.62*(size-w));if(w2<=w+1e-6)return null;return {b0:b0,b1:b1,w:w,w2:w2,c:(size-w2)/(size-w)};}
 function mapv(m,x){if(!m)return x;if(x<m.b0)return x*m.c;if(x<=m.b1)return m.b0*m.c+(x-m.b0)*(m.w2/m.w);return m.b0*m.c+m.w2+(x-m.b1)*m.c;}
+function labelSide(p){return M.ph&&p[3]?p[3]:p[2];}
 function frameFor(t){if(!t)return {mx:null,my:null};var xs=[],ys=[];t.stops.forEach(function(id){var p=LAY.learn[id];if(p){xs.push(p[0]);ys.push(p[1]);}});
  var mxm=M.ph?0.7:0.9,by0=Math.min.apply(null,ys)-0.75,by1=Math.max.apply(null,ys)+(M.ph?1.0:0.85);
- t.stops.forEach(function(id){var p=LAY.learn[id];if(p&&p[2]==='above')by0=Math.min(by0,p[1]-0.95);});
+ t.stops.forEach(function(id){var p=LAY.learn[id];if(p&&labelSide(p)==='above')by0=Math.min(by0,p[1]-0.95);});
  var mg=M.ph?1.6:1.45;return {mx:spanMap(Math.min.apply(null,xs)-mxm,Math.max.apply(null,xs)+mxm,LAY.cols,mg),my:spanMap(by0,by1,LAY.rows,mg)};}
 function fx(x){var a=mapv(FR.from.mx,x),b=mapv(FR.to.mx,x);return a+(b-a)*FR.e;}
 function fy(y){var a=mapv(FR.from.my,y),b=mapv(FR.to.my,y);return a+(b-a)*FR.e;}
 function gx(x){return M.x0+fx(x)*M.ux;}
 function gy(y){return M.padT+fy(y)*M.uy;}
 function magnification(){var m=FR.to.mx,n=FR.to.my;return Math.max(m?m.w2/m.w:1,n?n.w2/n.w:1);}
-function pos(id){var n=byId[id];if(n.door==='learn'){var p=LAY.learn[id];return {x:gx(p[0]),y:gy(p[1]),side:p[2]};}return {x:M.workX,y:M.padT+LAY.work[id]*M.uy,side:'right'};}
+function pos(id){var n=byId[id];if(n.door==='learn'){var p=LAY.learn[id];return {x:gx(p[0]),y:gy(p[1]),side:labelSide(p)};}return {x:M.workX,y:M.padT+LAY.work[id]*M.uy,side:'right'};}
 function rd(n){return n.tier==='featured'?(M.ph?8:11):(n.door==='work'?(M.ph?5.5:7):M.r);}
 /* ---------------- routes ---------------- */
 function legPts(a,b,kind){var A=pos(a),B=pos(b);if(kind==='hv')return [[A.x,A.y],[B.x,A.y],[B.x,B.y]];if(kind==='vh')return [[A.x,A.y],[A.x,B.y],[B.x,B.y]];return [[A.x,A.y],[B.x,B.y]];}

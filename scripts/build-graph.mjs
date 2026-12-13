@@ -171,7 +171,7 @@ export function build(feed, cur0, bits, lab, caps, texts) {
       else { n.listOnly = true; warns.push(`${n.id}: no map position and the tray is full; in the Learn list only`); }
     }
     p = get(lay.learn, n.id);
-    if (p && !(Array.isArray(p) && p.slice(0, 2).every(finite) && p[0] >= 0 && p[0] <= lay.cols && p[1] >= 0 && p[1] <= lay.rows && ['above', 'below', 'left', 'right'].includes(p[2]))) errors.push(`${n.id}: bad map position ${JSON.stringify(p)}`);
+    if (p && !(Array.isArray(p) && p.slice(0, 2).every(finite) && p[0] >= 0 && p[0] <= lay.cols && p[1] >= 0 && p[1] <= lay.rows && ['above', 'below', 'left', 'right'].includes(p[2]) && (p[3] == null || ['above', 'below', 'left', 'right'].includes(p[3])))) errors.push(`${n.id}: bad map position ${JSON.stringify(p)}`);
     n.mapLabel = get(cur.mapLabels, n.id) || (n.title.length <= 20 ? n.title : n.title.slice(0, 18).trimEnd() + '…');
     n.threads = inthreads[n.id] || [];
     if (!n.threads.length) warns.push(`${n.id}: not in a thread yet`);
@@ -230,6 +230,8 @@ async function selftest() {
   const r2 = run({ feed: f2 });
   expect('a new essay does not break the build', !r2.errors.length);
   expect('a new essay is warned as not in a thread and placed in the tray', r2.warns.some((x) => x.includes('a-brand-new-essay') && x.includes('not in a thread')) && r2.warns.some((x) => x.includes('a-brand-new-essay') && x.includes('tray')));
+  const cPhone = clone(cur); cPhone.layout.learn['the-work'][3] = 'diagonal';
+  expect('an invalid phone label side fails the build', has(run({ cur: cPhone }), 'bad map position'));
   const c2 = clone(cur); delete c2.related[0].draft;
   expect('a Related link without draft or approval fails', has(run({ cur: c2 }), 'needs draft'));
   const c3 = clone(cur); c3.threads[0].draft = false; c3.threads[0].approval = { by: 'operator', on: '2026-11-04' };
