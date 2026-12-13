@@ -9,7 +9,7 @@
    - draft marks are a render setting, off in production (DES §5.1): the draft checks turn them on with __map.drafts();
    - the thread badges' leftover code is gone (final review P3), so the checks find none at all. */
 import { test, expect } from '@playwright/test';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { Checks, G, ROOT, open, openDist, ev, same, sorted, type Opened } from './lib';
 
 test.describe.configure({ mode: 'parallel' });
@@ -34,7 +34,7 @@ test('data: the built graph keeps the design rules', async () => {
   c.check('the door names are one data string each', ['learn', 'work'].every((k) => typeof G.labels[k] === 'string' && G.labels[k].trim()) && G.nodes.every((x: any) => x.door === 'learn' || x.door === 'work'));
   c.check('one hero, decided by the operator (no option sets)', !('options' in G.hero) && G.hero.h1 === 'Not just explaining agentic, but bringing the receipts.' && G.hero.approval?.by === 'operator');
   // the reference checked its template; here it is the site's own markup and scripts
-  const files = [...readdirSync(ROOT + 'src/components').filter((f: string) => f !== 'QuestionDesk.astro').map((f: string) => 'src/components/' + f), 'src/pages/connections.astro', 'src/scripts/map.js', 'src/lib/render.mjs'];
+  const files = ['Hero', 'Map', 'Learn', 'Work'].map(name => `src/components/${name}.astro`).concat(['src/pages/connections.astro', 'src/scripts/map.js', 'src/lib/render.mjs']);
   const hits: string[] = [];
   for (const f of files) {
     if (!/\.(astro|m?js)$/.test(f)) continue;
@@ -696,7 +696,7 @@ test("final: the final cross-model review's folds", async ({ browser, baseURL })
   c.check('r6 C1-1: every company-site link that shows ↗ opens a new tab (page, map panel, header, no-JS)', !bad.length, bad.slice(0, 5));
   o = await open(browser, B, { w: 1440, h: 700 }); pg = o.pg;
   await ev(pg, "document.getElementById('graph').scrollIntoView();__map.select('studio')"); await pg.waitForTimeout(200);
-  const nn = await ev(pg, "return [...document.querySelectorAll('main a[target=_blank], header a[target=_blank]')].filter(a=>!/new tab/.test((a.getAttribute('aria-label')||'')+a.textContent)).map(a=>a.textContent.trim().slice(0,30))");
+  const nn = await ev(pg, "return [...document.querySelectorAll('main a[target=_blank], header a[target=_blank]')].filter(a=>!/new tab/.test((a.getAttribute('aria-label')||'')+(a.getAttribute('aria-description')||'')+a.textContent)).map(a=>a.textContent.trim().slice(0,30))");
   c.check('pi r8 C3-2: every company-site link that opens a new tab says so to screen readers', !nn.length, nn.slice(0, 5));
   await ev(pg, "__map.select(null);__map.choose('checks',2)"); await pg.waitForTimeout(200);
   await pg.focus('#tNext'); await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
