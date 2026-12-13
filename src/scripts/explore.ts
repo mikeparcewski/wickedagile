@@ -34,7 +34,10 @@ if (room && raw) {
   });
   const inPath=(a:string,b:string)=>path.some((id,i)=>i<path.length-1&&((id===a&&path[i+1]===b)||(id===b&&path[i+1]===a)));
   function curve(a:Point,b:Point,active:boolean,index=0){
-    if(compact&&active){const y=(a.y+b.y)/2;return `M${a.x},${a.y} C${a.x},${y} ${b.x},${y} ${b.x},${b.y}`;}
+    if(compact&&active){
+      if(Math.abs(b.y-a.y)>Math.abs(b.x-a.x)){const y=(a.y+b.y)/2,bend=a.x<width/2?-24:24;return `M${a.x},${a.y} C${a.x+bend},${y} ${b.x+bend},${y} ${b.x},${b.y}`;}
+      const x=(a.x+b.x)/2;return `M${a.x},${a.y} C${x},${a.y-12} ${x},${b.y-12} ${b.x},${b.y}`;
+    }
     if(active){const x=(a.x+b.x)/2;return `M${a.x},${a.y} C${x},${a.y} ${x},${b.y} ${b.x},${b.y}`;}
     const bend=(index%2?1:-1)*Math.min(75,Math.abs(b.x-a.x)*.12+20);
     return `M${a.x},${a.y} Q${(a.x+b.x)/2},${(a.y+b.y)/2+bend} ${b.x},${b.y}`;
