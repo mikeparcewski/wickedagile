@@ -1,0 +1,172 @@
+/* One topic fills the space below the shared header. Native scroll chaining
+   moves to the next chapter after any longer content has been read. */
+html {
+  --chapter-height: calc(100vh - var(--topbar-h, 56px));
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: var(--topbar-h, 56px);
+}
+@supports (height: 100dvh) {
+  html { --chapter-height: calc(100dvh - var(--topbar-h, 56px)); }
+}
+.personal .topbar { background: var(--canvas); }
+.personal .chapter {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--chapter-height);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overflow-x: clip;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline-strong) transparent;
+  scroll-padding-block: 24px;
+}
+.personal .chapter:focus-visible {
+  outline: 1px solid var(--hairline-strong);
+  outline-offset: -1px;
+}
+.chapter-inner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(28px, 5vh, 64px);
+}
+.chapter-inner > * { flex-shrink: 0; }
+.personal .about-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-content: center;
+}
+.personal .chapter-footer > .footer {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.chapter-footer .footer > .wrap { width: 100%; }
+.writing .section-top > .eyebrow { color: var(--writing-color); }
+.explorer .section-top > .eyebrow { color: var(--idea); }
+
+/* Shorter displays keep readable type and let the chapter scroll naturally. */
+@media (max-height: 760px) {
+  .chapter-inner { padding-block: 28px; }
+  .personal .intro-grid { padding-block: 24px 36px; }
+  .personal .section-heading { margin-block: 24px 28px; }
+  .personal .essay-row { padding-block: 20px; }
+}
+@media (max-width: 700px) {
+  html { scroll-padding-top: var(--topbar-h, 56px); }
+  .chapter-inner { padding-block: 32px; }
+  .personal .about-layout { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* The thinking canvas is one screen; its reading layer opens on demand. */
+.personal .explorer[data-ready=true] { overflow: hidden; }
+.explorer[data-ready=true] > .thinking-frame {
+  height: 100%;
+  min-height: 0;
+  padding-block: clamp(16px, 3vh, 32px);
+  justify-content: flex-start;
+}
+.thinking-frame .thinking-heading { margin-block: 16px 22px; }
+.thinking-frame .thinking-heading h2 { max-width: 560px; }
+.thinking-frame .connection-interface {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.thinking-frame .thinking-entry { flex-shrink: 0; margin-bottom: 14px; }
+.thinking-frame .connection-canvas { flex: 1; min-height: 0; }
+.thinking-frame .connection-toolbar {
+  flex-shrink: 0;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 14px 0 0;
+  border: 0;
+}
+.thinking-frame .connection-follow {
+  margin-left: auto;
+  border-color: var(--idea);
+  color: var(--idea);
+}
+.thinking-frame .connection-pulse-button { width: 44px; padding: 0; font-size: 24px; }
+.explorer[data-compact=true] .connection-node { min-height: 0; padding: 0; transform: translate(-50%,-16px); }
+.explorer[data-compact=true] .connection-orb { width: 32px; height: 32px; margin-bottom: 4px; }
+.explorer[data-compact=true] .connection-orb i { font-size: 13px; }
+.explorer[data-compact=true] .connection-node-label { font-size: 11px; line-height: 1.2; }
+.explorer[data-compact=true] .connection-node-role,
+.explorer[data-compact=true] .canvas-caption,
+.explorer[data-compact=true] .canvas-origin { display: none; }
+.thinking-frame > .connection-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.thinking-dialog {
+  position: fixed;
+  inset: 16px 16px 16px auto;
+  margin: 0;
+  width: min(520px, calc(100% - 32px));
+  height: calc(100vh - 32px);
+  height: calc(100dvh - 32px);
+  max-height: none;
+  padding: 24px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--canvas);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.thinking-dialog::backdrop { background: rgb(0 0 0 / .45); backdrop-filter: blur(3px); }
+.thinking-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.personal .thinking-dialog-heading h2 { font-size: 27px; padding-top: 6px; }
+.thinking-dialog-heading > button { flex-shrink: 0; display: grid; place-items: center; width: 44px; height: 44px; font: inherit; font-size: 26px; color: var(--ink); border: 1px solid var(--hairline-strong); border-radius: 50%; background: transparent; cursor: pointer; }
+.thinking-dialog .connection-story { padding: 0; }
+.thinking-dialog .connection-story-heading { gap: 12px; }
+.thinking-dialog .connection-story-heading [data-path-count] { display: block; margin: 4px 0 0; }
+.thinking-dialog .connection-stops { margin-top: 12px; }
+.thinking-dialog .connection-stops li { min-width: 125px; }
+.thinking-dialog .connection-stops button { padding-inline: 12px; font-size: 11px; }
+.thinking-dialog .connection-reading { grid-template-columns: 1fr; gap: 24px; min-height: 0; padding-block: 24px; }
+.thinking-dialog .connection-reading h3 { font-size: 30px; }
+.thinking-dialog .connection-bridge { padding: 24px 0 0; border: 0; border-top: 1px solid var(--hairline-strong); }
+.thinking-dialog .connection-copy-feedback { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.thinking-dialog .connection-nearby { display: block; border: 0; padding-top: 20px; }
+.thinking-dialog .connection-nearby > div { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; gap: 10px; }
+.thinking-dialog .connection-nearby button { max-width: none; text-align: left; }
+@media (max-width: 700px) {
+  .thinking-frame .thinking-heading { display: block; margin-block: 12px 16px; }
+  .thinking-frame .thinking-heading h2 { font-size: 29px; }
+  .thinking-frame .thinking-heading > p { font-size: 13px; line-height: 1.5; margin-top: 10px; }
+  .thinking-frame .thinking-entry { gap: 12px; margin-bottom: 12px; }
+  .thinking-frame .thought-starters { gap: 6px; }
+  .thinking-frame .thought-starters button { font-size: 10px; padding: 8px 10px; }
+  .thinking-frame .explore-legend { gap: 12px; font-size: 10px; }
+  .thinking-frame .connection-toolbar { flex-wrap: wrap; padding-top: 12px; }
+  .thinking-frame .connection-toolbar > .explore-button { font-size: 11px; padding: 10px; gap: 8px; }
+  .thinking-frame .connection-toolbar > .connection-pulse-button { flex: 0 0 44px; padding: 0; font-size: 24px; }
+  .thinking-frame .connection-follow { flex-basis: 100%; margin-left: 0; }
+  .thinking-dialog { inset: auto 12px 12px; width: calc(100% - 24px); height: auto; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); padding: 20px; }
+}
+@media (max-height: 700px) {
+  .thinking-frame .thinking-heading { margin-block: 10px 14px; }
+  .thinking-frame .thinking-heading > p { display: none; }
+  .thinking-frame .explore-legend { display: none; }
+  .thinking-frame .thinking-entry { margin-bottom: 10px; }
+}

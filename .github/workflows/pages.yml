@@ -47,7 +47,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Personal home, retained map, and lab link checks
-        run: npx playwright test tests/e2e/personal.spec.ts tests/e2e/explore.spec.ts tests/e2e/oracle.spec.ts tests/e2e/frames.spec.ts tests/e2e/lab-links.spec.ts
+        run: npx playwright test tests/e2e/personal.spec.ts tests/e2e/explore.spec.ts tests/e2e/chapters.spec.ts tests/e2e/oracle.spec.ts tests/e2e/frames.spec.ts tests/e2e/lab-links.spec.ts
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

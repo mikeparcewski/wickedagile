@@ -1,6 +1,7 @@
 ---
 import 'wicked-web/styles/tokens.css';
 import '../styles/personal.css';
+import '../styles/chapters.css';
 import favicon from 'wicked-web/design/brand/favicon.svg?url';
 import Topbar from 'wicked-web/components/Topbar.astro';
 import Footer from 'wicked-web/components/Footer.astro';
@@ -42,6 +43,9 @@ const canonical = new URL(Astro.url.pathname, 'https://wickedagile.com');
   <a class="skip-link" href="#main">Skip to content</a>
   <Topbar here="agile" repo="https://github.com/mikeparcewski" />
   <slot />
-  <Footer overview repo="https://github.com/mikeparcewski/wickedagile" />
+  <div class="chapter chapter-footer" tabindex="0" role="region" aria-label="Site footer">
+    <Footer overview repo="https://github.com/mikeparcewski/wickedagile" />
+  </div>
+  <script src="../scripts/chapters.ts"></script>
 </body>
 </html>

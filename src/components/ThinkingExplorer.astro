@@ -4,12 +4,13 @@ import '../styles/explore.css';
 const data = JSON.stringify({ nodes, edges, journeys, kinds }).replace(/</g, '\\u003c');
 const starters = ['Confidence & evidence', 'People & systems', 'Permission & practice'];
 ---
-<section id="thinking" class="explorer shell" aria-labelledby="thinking-title" data-connection-room>
+<section id="thinking" tabindex="0" class="explorer chapter" aria-labelledby="thinking-title" data-connection-room>
+  <div class="chapter-inner shell thinking-frame">
   <span class="anchor-alias" id="question-title"></span>
   <div class="section-top"><p class="eyebrow">01 / How I think</p><span class="margin-note">Pick up a thought. Take a detour.</span></div>
   <div class="section-heading thinking-heading">
-    <h2 id="thinking-title">A look inside<br /><span>my head.</span></h2>
-    <p>These are the ideas I keep circling back to—and the writing, tools, and experiments they turn into. Follow a thought to see how it connects for me.</p>
+    <h2 id="thinking-title">A look inside <span>my head.</span></h2>
+    <p>Follow the ideas behind my writing, tools, and experiments. Take a detour. See how it connects for me.</p>
   </div>
   <div class="connection-interface" hidden>
     <div class="thinking-entry">
@@ -25,10 +26,18 @@ const starters = ['Confidence & evidence', 'People & systems', 'Permission & pra
       <span class="canvas-origin" aria-hidden="true">Ideas · words · working things</span>
     </div>
     <div class="connection-toolbar">
-      <div class="endpoint-mode" role="group" aria-label="Clicking a map point changes"><span>Choose a point for</span><button type="button" data-pick="from" aria-pressed="false">Start</button><button type="button" data-pick="to" aria-pressed="true">End</button></div>
-      <div class="connection-tools"><button class="explore-button" data-alternate type="button">Take another path <span aria-hidden="true">↝</span></button><button class="explore-button" data-pulse type="button">Send a pulse <span aria-hidden="true">→</span></button></div>
+      <button class="explore-button" data-open-picker type="button">More ideas <span aria-hidden="true">+</span></button>
+      <button class="explore-button" data-alternate type="button">Another path <span aria-hidden="true">↝</span></button>
+      <button class="explore-button connection-pulse-button" data-pulse type="button" aria-label="Send a pulse" title="Send a pulse"><span aria-hidden="true">⌁</span></button>
+      <button class="explore-button connection-follow" data-open-story type="button">Follow this thought <span aria-hidden="true">→</span></button>
     </div>
-    <div class="connection-nearby" aria-label="More points to explore"><p>Pull another idea into the picture</p><div>{nodes.map(n => <button type="button" data-nearby={n.id} data-kind={n.kind}>{n.label}</button>)}</div></div>
+    <dialog class="thinking-dialog idea-dialog" data-idea-dialog aria-labelledby="idea-dialog-title">
+      <div class="thinking-dialog-heading"><h2 id="idea-dialog-title">Pull in another idea.</h2><button type="button" data-close-dialog aria-label="Close idea picker">×</button></div>
+      <div class="endpoint-mode" role="group" aria-label="Clicking a map point changes"><span>Choose a point for</span><button type="button" data-pick="from" aria-pressed="false">Start</button><button type="button" data-pick="to" aria-pressed="true">End</button></div>
+      <div class="connection-nearby" aria-label="More points to explore"><div>{nodes.map(n => <button type="button" data-nearby={n.id} data-kind={n.kind}>{n.label}</button>)}</div></div>
+    </dialog>
+    <dialog class="thinking-dialog story-dialog" data-story-dialog aria-labelledby="thought-dialog-title">
+      <div class="thinking-dialog-heading"><h2 id="thought-dialog-title">Follow this thought.</h2><button type="button" data-close-dialog aria-label="Close connection details">×</button></div>
     <section class="connection-story" aria-labelledby="connection-story-title">
       <div class="connection-story-heading"><p class="explore-kicker">Walk this path <span data-path-count></span></p><button class="explore-button" data-share type="button">Copy this connection <span aria-hidden="true">↗</span></button></div>
       <ol class="connection-stops" aria-label="Stops on this path"></ol>
@@ -36,10 +45,13 @@ const starters = ['Confidence & evidence', 'People & systems', 'Permission & pra
         <article data-current-card><p class="explore-kicker" data-current-kind></p><h3 id="connection-story-title"></h3><p data-current-description></p><a class="explore-destination" data-current-link target="_blank" rel="noopener noreferrer"></a></article>
         <div class="connection-bridge"><p class="explore-kicker" data-bridge-heading></p><p class="connection-bridge-note"></p><button type="button" class="connection-next">Follow it <span aria-hidden="true">→</span></button></div>
       </div>
-      <p class="connection-status" role="status" aria-live="polite"></p>
+      <p class="connection-copy-feedback" role="status" aria-live="polite"></p>
     </section>
+    </dialog>
   </div>
+  <p class="connection-status" role="status" aria-live="polite"></p>
   <noscript><div class="explore-fallback"><p>A thought I keep coming back to: making code is easier than knowing it is right. That question connects my writing on confidence, the checks around agent execution, and a factory you can play with.</p><ul><li><a href={nodes.find(n => n.id === 'confidence')!.url}>Read “Code Is Cheap. Confidence Isn’t.” ↗</a></li><li><a href="https://wickedlabs.ai/#/crew">Explore Wicked Crew ↗</a></li><li><a href="https://bits.wickedagile.com/the-work-factory/">Play the one-shift factory ↗</a></li></ul></div></noscript>
+  </div>
 </section>
 <script type="application/json" id="connection-data" set:html={data}></script>
 <script src="../scripts/explore.ts"></script>
