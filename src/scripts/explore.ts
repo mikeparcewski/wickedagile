@@ -10,7 +10,6 @@ if (room && raw) {
   const byId = new Map(nodes.map(n=>[n.id,n]));
   const get = <T extends Element>(selector:string) => room.querySelector<T>(selector)!;
   const stage = get<HTMLElement>('.connection-canvas'), svg = get<SVGSVGElement>('.connection-lines');
-  const fromSelect = get<HTMLSelectElement>('#connection-from'), toSelect = get<HTMLSelectElement>('#connection-to');
   const nodeButtons = new Map([...room.querySelectorAll<HTMLButtonElement>('[data-node]')].map(b=>[b.dataset.node!,b]));
   const NS='http://www.w3.org/2000/svg';
   const makeSVG=(tag:string)=>document.createElementNS(NS,tag);
@@ -22,7 +21,7 @@ if (room && raw) {
   const requestedRoute=Number.parseInt(query.get('route')||'0',10);
   let routeIndex=Number.isFinite(requestedRoute)?Math.max(0,requestedRoute):0, step=0, picking:'from'|'to'='to';
   let routes:string[][]=[], path:string[]=[], positions=new Map<string,Point>(), target=new Map<string,Point>();
-  let width=0,height=560,compact=false,frame=0,renderVersion=0,surpriseIndex=0;
+  let width=0,height=460,compact=false,frame=0,renderVersion=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const status=get<HTMLElement>('.connection-status');
   const edgeElements=edges.map((edge,index)=>{
@@ -44,12 +43,12 @@ if (room && raw) {
   }
   function layout(animate=true){
     cancelAnimationFrame(frame);get('[data-pulse-layer]').replaceChildren();
-    width=stage.clientWidth;compact=width<=900;height=compact?Math.max(460,path.length*125+85):560;
+    width=stage.clientWidth;compact=width<=900;room!.dataset.compact=String(compact);height=compact?Math.max(350,path.length*100+65):460;
     stage.style.height=height+'px';svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
     target=new Map();
-    path.forEach((id,i)=>{const t=path.length>1?i/(path.length-1):.5;target.set(id,compact?{x:width*(i%2?.64:.36),y:100+i*125}:{x:82+t*(width-164),y:292+Math.sin(t*Math.PI*2)*38});});
+    path.forEach((id,i)=>{const t=path.length>1?i/(path.length-1):.5;target.set(id,compact?{x:width*(i%2?.64:.36),y:70+i*100}:{x:82+t*(width-164),y:235+Math.sin(t*Math.PI*2)*30});});
     const rest=nodes.filter(n=>!path.includes(n.id));const split=Math.ceil(rest.length/2);
-    [rest.slice(0,split),rest.slice(split)].forEach((row,r)=>row.forEach((n,i)=>target.set(n.id,{x:48+(i+.5)*(width-96)/row.length,y:(r===0?110:453)+((i%3)-1)*19})));
+    [rest.slice(0,split),rest.slice(split)].forEach((row,r)=>row.forEach((n,i)=>target.set(n.id,{x:48+(i+.5)*(width-96)/row.length,y:(r===0?87:365)+((i%3)-1)*16})));
     nodeButtons.forEach((button,id)=>{const active=path.includes(id);button.hidden=compact&&!active;button.dataset.onpath=String(active);button.style.width=(compact?Math.min(150,width*.48):Math.min(148,(width-96)/Math.max(split,1)))+'px';button.querySelector('.connection-node-role')!.textContent=id===from?'start':id===to?'arrive':active?'a connection':'';button.setAttribute('aria-label',`${byId.get(id)!.title}. Choose as ${picking}.`);});
     room.querySelectorAll<HTMLElement>('[data-nearby]').forEach(b=>b.hidden=path.includes(b.dataset.nearby!));
     const start=new Map(positions);if(!positions.size||!animate||reduced.matches){positions=new Map(target);draw();return;}
@@ -81,13 +80,20 @@ if (room && raw) {
   }
   function render(animate=true,announce=true){
     routes=connectionPaths(nodes,edges,from,to);routeIndex%=routes.length;path=routes[routeIndex];step=Math.min(step,path.length-1);
-    fromSelect.value=from;toSelect.value=to;get<HTMLButtonElement>('[data-alternate]').disabled=routes.length<2;
+    room!.dataset.from=from;room!.dataset.to=to;get<HTMLButtonElement>('[data-alternate]').disabled=routes.length<2;
+    room!.querySelectorAll<HTMLButtonElement>('[data-journey]').forEach(b=>{const j=journeys[Number(b.dataset.journey)];b.setAttribute('aria-pressed',String(j.from===from&&j.to===to));});
     get('[data-path-count]').textContent=`${routeIndex+1} of ${routes.length} ways through`;
     const stops=get('.connection-stops');stops.replaceChildren();
     path.forEach((id,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=byId.get(id)!;b.type='button';b.dataset.stop=String(i);b.dataset.kind=n.kind;const number=document.createElement('span');number.textContent=String(i+1).padStart(2,'0');b.append(number,document.createTextNode(n.label));b.addEventListener('click',()=>{step=i;showStep();});li.append(b);stops.append(li);});
-    const url=new URL(location.href);url.searchParams.set('from',from);url.searchParams.set('to',to);if(routeIndex)url.searchParams.set('route',String(routeIndex));else url.searchParams.delete('route');history.replaceState(null,'',url);
+    // Keep a normal homepage visit clean; only persist a visitor’s chosen connection.
+    if(announce)history.replaceState(null,'',connectionURL(false));
     showStep(false);layout(animate);room.dataset.path=path.join(',');
     if(announce)status.textContent=`${byId.get(from)!.title} to ${byId.get(to)!.title}. ${path.length} stops. Path ${routeIndex+1} of ${routes.length}.`;
+  }
+  function connectionURL(anchor=true){
+    const url=new URL(location.href);url.pathname='/';url.searchParams.set('from',from);url.searchParams.set('to',to);
+    if(routeIndex)url.searchParams.set('route',String(routeIndex));else url.searchParams.delete('route');
+    if(anchor)url.hash='thinking';return url;
   }
   function choose(id:string,slot=picking){
     if(slot==='from'){if(id===to)to=from;from=id;}else{if(id===from)from=to;to=id;}
@@ -95,16 +101,13 @@ if (room && raw) {
   }
   function journey(index:number){const j=journeys[index%journeys.length];from=j.from;to=j.to;routeIndex=0;step=0;setPicking('to');render();}
   get<HTMLElement>('.connection-interface').hidden=false;
-  fromSelect.addEventListener('change',()=>choose(fromSelect.value,'from'));toSelect.addEventListener('change',()=>choose(toSelect.value,'to'));
-  get('.connection-swap').addEventListener('click',()=>{[from,to]=[to,from];routeIndex=0;step=0;render();});
-  get('.connection-surprise').addEventListener('click',()=>{surpriseIndex=(surpriseIndex+1)%journeys.length;journey(surpriseIndex);});
   get('[data-alternate]').addEventListener('click',()=>{routeIndex=(routeIndex+1)%routes.length;step=0;render();});
   get('[data-pulse]').addEventListener('click',()=>{pulse();status.textContent='Following the thought from '+byId.get(from)!.title+' to '+byId.get(to)!.title+'.';});
   get('.connection-next').addEventListener('click',()=>{step=(step+1)%path.length;showStep();pulse();});
   room.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach(b=>b.addEventListener('click',()=>setPicking(b.dataset.pick as 'from'|'to')));
   room.querySelectorAll<HTMLButtonElement>('[data-nearby]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.nearby!)));
-  document.querySelectorAll<HTMLAnchorElement>('[data-journey]').forEach(a=>a.addEventListener('click',event=>{event.preventDefault();journey(Number(a.dataset.journey));get('#connection-title').scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});}));
-  get('[data-share]').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);status.textContent='Connection copied. The link opens these two thoughts and this path.';}catch{status.textContent='Copy this address to share the connection: '+location.href;}});
+  room.querySelectorAll<HTMLButtonElement>('[data-journey]').forEach(b=>b.addEventListener('click',()=>journey(Number(b.dataset.journey))));
+  get('[data-share]').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(connectionURL().href);status.textContent='Connection copied. The link opens these two thoughts and this path.';}catch{status.textContent='Copy this address to share the connection: '+connectionURL().href;}});
   let drag:{id:string;x:number;y:number;origin:Point;moved:boolean;pointer:number}|null=null,suppressClick=false;
   nodeButtons.forEach((b,id)=>{
     b.addEventListener('click',()=>{if(suppressClick){suppressClick=false;return;}choose(id);});

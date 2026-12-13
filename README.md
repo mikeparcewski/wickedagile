@@ -11,9 +11,11 @@ __      _(_) ___| | _____  __| | __ _  __ _(_) | ___
 
 Mike Parcewski’s personal home: writing on Medium, experiments at Wicked Labs and Wicked Bits, and the connections between them.
 
-The homepage leads with Mike, an interactive question desk, the three newest Medium essays, two peer experiments, and his background. It keeps the Wicked typography, dark/light themes, and a complete no-JavaScript reading path.
+The homepage moves from Mike’s introduction through thinking, writing, practice, and background. The three newest Medium essays and the two peer experiments each have their own section. It keeps the Wicked typography, dark/light themes, and a complete no-JavaScript reading path.
 
-**`/explore/`** is “A look inside my head”: a dedicated interactive view of Mike’s thinking. Visitors choose two ideas, essays, tools, or Bits; the visual field rearranges around an explained route. They can try another path, drag points, send a pulse, walk through each connection, and share the current route. The homepage’s “Explore how I think” link and the shared footer’s “How I think” link both lead here. `src/data/explore.mjs` holds the editorial connections; each edge has an explanation. `src/lib/connection-paths.mjs` finds short routes through those explicit connections. No runtime AI or external fetch is involved. `npm run test:connections` checks every selectable pair, and `tests/e2e/explore.spec.ts` covers the interactions, responsive layouts, themes, deep links, keyboard use, dragging, and no-JavaScript fallback.
+**`/#thinking`** is “A look inside my head,” embedded in the homepage. Three starting thoughts lead into a visual field of ideas, essays, tools, and Bits. Visitors can try another path, choose or drag points, send a pulse, walk through each explained connection, and share the current route. The introduction and footer link directly to this section. `/explore/` redirects here while preserving previously shared route parameters; without JavaScript, it provides a link home.
+
+`src/components/ThinkingExplorer.astro` renders the experience. `src/data/explore.mjs` holds the editorial connections; each edge has an explanation. `src/lib/connection-paths.mjs` finds short routes through those explicit connections. No runtime AI or external fetch is involved. `npm run test:connections` checks every selectable pair, and `tests/e2e/explore.spec.ts` covers the interactions, responsive layouts, themes, copied links, keyboard use, dragging, and no-JavaScript fallback.
 
 The previous interactive map remains at **`/connections/`** for existing shared links; it is not the promoted explorer. It retains the four frames (intro, graph, writing/bits, and Labs showcase), filters, threads, keyboard navigation, and detail panels. Previously shared map query links from the home route redirect to the new path. The graph’s source and behavior documentation below apply to that page.
 
@@ -87,6 +89,6 @@ without a PR) and by hand. The deploy build fetches the live sources, runs the g
 
 ## Profile preview (December 2026)
 
-The homepage introduces Mike, links his writing on Medium, and presents Wicked Labs and Wicked Bits as peer experiments. The interactive question desk connects all three. The new `/explore/` experience brings the connections together through a dedicated interactive page. Existing map URLs still resolve at `/connections/`, where the legacy behavior tests run.
+The homepage introduces Mike, embeds “A look inside my head,” keeps “What I’m writing” as a section for Medium essays, and presents Wicked Labs and Wicked Bits under “What I’m putting into practice.” The explorer explains how the work connects; writing and practice provide direct destinations. Existing map URLs still resolve at `/connections/`, where the legacy behavior tests run.
 
 This change is held on a review branch. Do not merge it or deploy it until Mike approves the site preview. Local preview: `npm ci`, `npm run build`, then `ASTRO_PREVIEW_BACKGROUND=1 npm run preview -- --host 127.0.0.1 --port 4336`. The profile homepage has responsive, keyboard, theme, no-JavaScript, and legacy-link checks in `tests/e2e/personal.spec.ts`.

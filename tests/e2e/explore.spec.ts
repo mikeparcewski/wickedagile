@@ -1,24 +1,24 @@
 import { test, expect } from '@playwright/test';
 
-for (const width of [320,390,768,1100,1440]) for (const theme of ['dark','light']) {
+for (const width of [320,390,768,950,1100,1440]) for (const theme of ['dark','light']) {
   test(`thinking explorer: ${width}px ${theme}`, async ({ page }) => {
     await page.setViewportSize({width,height:900});
     await page.emulateMedia({reducedMotion:'reduce'});
     const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-    await page.goto('/explore/?theme='+theme);
+    await page.goto('/?theme='+theme+'#thinking');
     const room=page.locator('[data-connection-room]');
     await expect(room).toHaveAttribute('data-ready','true');
-    await expect(page).toHaveTitle('Inside my head · Mike Parcewski');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://wickedagile.com/explore/');
-    for(const [from,to] of [['confidence','factory'],['barefoot','estate'],['permission','studio'],['green','factory']]) {
-      await page.getByLabel('Start of connection').selectOption(from);
-      await page.getByLabel('End of connection').selectOption(to);
+    await expect(page).toHaveTitle('Mike Parcewski · Wicked Agile');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://wickedagile.com/');
+    for(const [index,from,to] of [[0,'confidence','factory'],[1,'barefoot','estate'],[2,'permission','studio']] as const) {
+      await page.locator(`[data-journey="${index}"]`).click();
       await expect(page.locator('.connection-stops li').first()).toContainText(from==='confidence'?'Code is cheap':from==='barefoot'?'People who go barefoot':from==='permission'?'Passing':'All green');
       const path=(await room.getAttribute('data-path'))!.split(',');
       expect(path[0]).toBe(from);expect(path.at(-1)).toBe(to);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
       const outside=await page.locator('.connection-node:visible').evaluateAll(bs=>bs.filter(b=>{const r=b.getBoundingClientRect(),s=b.closest('.connection-canvas')!.getBoundingClientRect();return r.left<s.left-1||r.right>s.right+1||r.bottom>s.bottom+1}).map(b=>b.textContent));
       expect(outside).toEqual([]);
+      if(await page.locator('.connection-node:visible').count()<16)await expect(page.locator('.connection-nearby')).toBeVisible();
     }
     expect(errors).toEqual([]);
     await page.screenshot({path:`test-results/explore-${width}-${theme}.png`,fullPage:true});
@@ -26,7 +26,7 @@ for (const width of [320,390,768,1100,1440]) for (const theme of ['dark','light'
 }
 
 test('a path can be changed, walked, shared by URL, and followed into the work',async({page})=>{
-  await page.goto('/explore/?from=confidence&to=factory');
+  await page.goto('/?from=confidence&to=factory#thinking');
   const room=page.locator('[data-connection-room]');await expect(room).toHaveAttribute('data-ready','true');
   const first=await room.getAttribute('data-path');
   await page.getByRole('button',{name:'Take another path'}).click();
@@ -38,25 +38,48 @@ test('a path can be changed, walked, shared by URL, and followed into the work',
   await expect(page.getByRole('link',{name:'Play the full factory'})).toHaveAttribute('target','_blank');
   await page.getByRole('button',{name:'Walk this path again'}).click();await expect(stops.first()).toHaveAttribute('aria-current','step');
   await page.getByRole('button',{name:'Send a pulse'}).click();await expect(page.locator('[data-pulse-layer] path')).not.toHaveCount(0);
-  await page.getByRole('link',{name:'Wicked Agile, home',exact:true}).click();await expect(page).toHaveURL(/\/$/);
+  await page.getByRole('link',{name:'Wicked Agile, home',exact:true}).click();await expect(page).toHaveURL(/#top$/);
+  await expect(page.locator('h1')).toBeInViewport();
 });
 
 test('map points support keyboard selection and direct manipulation',async({page})=>{
-  await page.setViewportSize({width:1440,height:1000});await page.goto('/explore/');
+  await page.setViewportSize({width:1440,height:1000});await page.goto('/#thinking');
   const room=page.locator('[data-connection-room]');await expect(room).toHaveAttribute('data-ready','true');
   const button=page.locator('[data-node="estate"]');await button.focus();await page.keyboard.press('Enter');
-  await expect(page.getByLabel('End of connection')).toHaveValue('estate');
+  await expect(room).toHaveAttribute('data-to','estate');
   await page.waitForTimeout(750);
   const box=(await button.boundingBox())!;
   await page.mouse.move(box.x+box.width/2,box.y+28);await page.mouse.down();await page.mouse.move(box.x+box.width/2-40,box.y+75,{steps:8});await page.mouse.up();
   await expect(page.getByRole('status')).toContainText('moved');
-  await expect(page.getByLabel('End of connection')).toHaveValue('estate');
-  await page.getByRole('link',{name:'From people to systems',exact:false}).click();await expect(page.getByLabel('Start of connection')).toHaveValue('barefoot');
+  await expect(room).toHaveAttribute('data-to','estate');
+  await page.getByRole('button',{name:'People & systems',exact:true}).click();await expect(room).toHaveAttribute('data-from','barefoot');
 });
 
 test('the source material is available without JavaScript',async({browser,baseURL})=>{
   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
-  const page=await context.newPage();await page.goto(baseURL+'/explore/');
-  await expect(page.locator('.explore-fallback')).toBeVisible();await expect(page.locator('.explore-fallback a')).toHaveCount(11);
+  const page=await context.newPage();await page.goto(baseURL+'/#thinking');
+  await expect(page.locator('.explore-fallback')).toBeVisible();await expect(page.locator('.explore-fallback a')).toHaveCount(3);
   await expect(page.locator('.connection-interface')).toBeHidden();await context.close();
+});
+
+
+test('the former explorer address preserves a shared thought on the homepage',async({page})=>{
+  await page.goto('/explore/?from=permission&to=studio&route=1');
+  await expect(page).toHaveURL(/\/\?from=permission&to=studio&route=1#thinking$/);
+  await expect(page.locator('[data-connection-room]')).toHaveAttribute('data-from','permission');
+  await expect(page.locator('[data-connection-room]')).toHaveAttribute('data-to','studio');
+  await expect(page.locator('[data-path-count]')).toContainText('2 of');
+  await expect(page.locator('#thinking-title')).toBeInViewport();
+});
+
+test('copying a connection targets the homepage thinking section',async({page,context})=>{
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole('button',{name:'People & systems',exact:true}).click();
+  await page.getByRole('button',{name:'Copy this connection'}).click();
+  const shared=await page.evaluate(()=>navigator.clipboard.readText());
+  const url=new URL(shared);expect(url.pathname).toBe('/');expect(url.hash).toBe('#thinking');expect(url.searchParams.get('from')).toBe('barefoot');
+  await page.goto(shared);await expect(page.locator('#thinking-title')).toBeInViewport();
+  await expect(page.locator('[data-connection-room]')).toHaveAttribute('data-from','barefoot');
 });
