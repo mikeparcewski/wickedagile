@@ -27,7 +27,7 @@ const boot = `(function(){var d=document.documentElement;d.classList.remove('no-
 <title>{title}</title>
 <meta name="description" content={description}>
 <meta name="theme-color" content="#121212">
-<link rel="canonical" href="https://wickedagile.com/">
+<link rel="canonical" href={new URL(Astro.url.pathname, "https://wickedagile.com")}>
 <link rel="icon" href={favicon} type="image/svg+xml">
 <script is:inline set:html={boot}></script>
 <script is:inline set:html={hyphenFix}></script>

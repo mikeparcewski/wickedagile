@@ -1,0 +1,42 @@
+---
+const threads = [
+  { id: 'authority', question: 'Who gets to decide?', note: 'A system can pass every test and still have no business making the decision.', essay: 'Passing Is Not Permission', url: 'https://medium.com/@mike.parcewski/passing-is-not-permission-93bd3c41caa1', line: 'Start with the difference between capability and authority.', lab: 'Give agents responsibility. Make the boundaries explicit.', bit: 'Give the factory a job. See who does what, and where it can go wrong.' },
+  { id: 'evidence', question: 'What counts as proof?', note: 'A confident answer is a lovely thing. I’d still like to see the work.', essay: 'Code Is Cheap. Confidence Isn’t.', url: 'https://medium.com/@mike.parcewski/code-is-cheap-confidence-isnt-e960f1174961', line: 'Follow the gap between producing code and trusting it.', lab: 'Inspect the reviews, checks, and evidence behind an agent’s work.', bit: 'Trip the production line. A working demo is more interesting when you can break it.' },
+  { id: 'reality', question: 'What happens in the real world?', note: 'The diagram was tidy. Then the people, systems, and exceptions turned up.', essay: 'Who’s Making the Gravy Next Year?', url: 'https://medium.com/@mike.parcewski/whos-making-the-gravy-next-year-3751287a5d91', line: 'A Thanksgiving story about forward deployed engineering.', lab: 'Explore the tooling around the agent: context, coordination, and human control.', bit: 'Run a shift. Teach the next one what you learned.' },
+];
+---
+<section class="question-desk shell" aria-labelledby="question-title">
+  <div class="section-top"><p class="eyebrow">Follow a thought</p><span class="margin-note">Pull a thread. See where it goes.</span></div>
+  <div class="desk-heading"><h2 id="question-title">One question.<br />A few ways in.</h2><p>Some ideas become essays. Some become tools. Some need a factory you can break in your browser.</p></div>
+  <div class="question-controls" role="group" aria-label="Choose a question" hidden>
+    {threads.map((t, i) => <button type="button" data-question={t.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`thread-${t.id}`}><span aria-hidden="true">0{i + 1}</span>{t.question}</button>)}
+  </div>
+  <div class="thread-panels">
+    {threads.map((t) => <div class="thread-panel" id={`thread-${t.id}`} data-thread={t.id}>
+      <p class="thread-note">{t.note}</p>
+      <div class="thread-path" aria-hidden="true"><span>Ask</span><i></i><span>Read · build · play</span></div>
+      <div class="thread-destinations">
+        <a href={t.url} class="thread-destination"><span class="eyebrow">Read / Medium <span aria-hidden="true">↗</span></span><h3>{t.essay}</h3><p>{t.line}</p></a>
+        <a href="https://wickedlabs.ai/" class="thread-destination"><span class="eyebrow">Build / Wicked Labs <span aria-hidden="true">↗</span></span><h3>Make the idea run.</h3><p>{t.lab}</p></a>
+        <a href="https://bits.wickedagile.com/the-work-factory/" class="thread-destination"><span class="eyebrow">Play / Wicked Bits <span aria-hidden="true">↗</span></span><h3>The one-shift factory.</h3><p>{t.bit}</p></a>
+      </div>
+    </div>)}
+  </div>
+  <div class="desk-footer"><p class="thread-status" role="status" aria-live="polite"></p><a class="text-link" href="/connections/">Explore the full connections map <span aria-hidden="true">↗</span></a></div>
+</section>
+<script>
+  const desk = document.querySelector('.question-desk');
+  const controls = desk?.querySelector<HTMLElement>('.question-controls');
+  const buttons = [...(desk?.querySelectorAll<HTMLButtonElement>('[data-question]') || [])];
+  function choose(id: string, announce = true) {
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.question === id)));
+    desk?.querySelectorAll<HTMLElement>('[data-thread]').forEach(p => { p.hidden = p.dataset.thread !== id; });
+    const status = desk?.querySelector('.thread-status');
+    if (status && announce) status.textContent = `${buttons.find(b => b.dataset.question === id)?.textContent?.slice(2).trim()} Three ways to explore it.`;
+  }
+  if (controls) {
+    controls.hidden = false;
+    choose('authority', false);
+    buttons.forEach(b => b.addEventListener('click', () => choose(b.dataset.question!)));
+  }
+</script>

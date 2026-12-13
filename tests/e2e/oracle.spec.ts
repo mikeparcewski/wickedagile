@@ -46,7 +46,7 @@ for (const [w, h] of VPS) {
         }
       }
       for (const q of FILTERS) {
-        await o.pg.goto(baseURL!.replace(/\/$/, '') + '/' + q + '&theme=' + theme); await o.pg.waitForTimeout(200);
+        await o.pg.goto(baseURL!.replace(/\/$/, '') + '/connections/' + q + '&theme=' + theme); await o.pg.waitForTimeout(200);
         report(`${w}x${h} ${theme} filter ${q}`, await ev(o.pg, PANEL));
       }
       if (o.errs.length) report(`${w}x${h} ${theme} page errors`, o.errs);

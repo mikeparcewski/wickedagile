@@ -45,7 +45,7 @@ export async function open(browser: Browser, baseURL: string, o: { w: number; h:
   // console errors and warnings from the first byte on (startup included)
   pg.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') cons.push(`console.${m.type()}: ${m.text().slice(0, 160)}`); });
   if (o.init) await pg.addInitScript(o.init);   // runs before the page's own first script
-  await pg.goto(baseURL.replace(/\/$/, '') + '/' + (o.url || ''));
+  await pg.goto(baseURL.replace(/\/$/, '') + '/connections/' + (o.url || ''));
   await pg.waitForTimeout(250);
   return { ctx, pg, errs, external, cons };
 }
@@ -75,7 +75,7 @@ export async function openDist(browser: Browser, dir: string, o: { w: number; h:
     return exists(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' });
   });
   pg.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
-  await pg.goto('http://dist.local/');
+  await pg.goto('http://dist.local/connections/');
   await pg.waitForTimeout(250);
   return { ctx, pg, errs, external, cons: [] };
 }

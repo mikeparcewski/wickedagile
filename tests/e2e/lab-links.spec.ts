@@ -13,7 +13,7 @@ async function labLinks(browser: Browser, baseURL: string) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const pg = await ctx.newPage();
   await pg.route('**/*', (r) => (new URL(r.request().url()).origin === new URL(baseURL).origin ? r.continue() : r.abort()));
-  await pg.goto(baseURL.replace(/\/$/, '') + '/', { waitUntil: 'load' });
+  await pg.goto(baseURL.replace(/\/$/, '') + '/connections/', { waitUntil: 'load' });
   const links: { href: string; card: string | null; where: string }[] = await pg.evaluate(() =>
     [...document.querySelectorAll<HTMLAnchorElement>('a[href*="wickedlabs.ai"]')].map((a) => ({
       href: a.getAttribute('href') || '',

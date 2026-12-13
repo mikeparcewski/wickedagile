@@ -1,44 +1,49 @@
 ---
-/* wickedagile.com v3, the company site (DES-SITES-V2 rev 10.2-final, build brief B3): four frames that snap, the
-   hero, the map (#graph), Learn (#learn) and Work (#work). Everything is read at build time from
-   src/data/graph.built.json (scripts/build-graph.mjs); the page makes no request at run time. */
-import Page from '../layouts/Page.astro';
-import Topbar from 'wicked-web/components/Topbar.astro';
-import Footer from 'wicked-web/components/Footer.astro';
-import Hero from '../components/Hero.astro';
-import Map from '../components/Map.astro';
-import Learn from '../components/Learn.astro';
-import Work from '../components/Work.astro';
+import Personal from '../layouts/Personal.astro';
+import QuestionDesk from '../components/QuestionDesk.astro';
 import G from '../data/graph.built.json';
-
-// Draft marks are a render setting (DES §5.1): the threads and Related links keep `draft: true` in the data until the
-// operator approves them; production hides every draft surface. SHOW_DRAFTS=1 builds the page with them shown.
-const showDrafts = process.env.SHOW_DRAFTS === '1';
-const drafts = [
-  ['Thread names, hooks and membership', G.threads.some((t) => t.draft === true)],
-  ['the Related links', G.edges.some((e) => e.kind === 'related' && e.draft === true)],
-  ['the hero copy', G.hero.draft === true],
-].filter(([, on]) => on).map(([x]) => x);
-const draftNote = showDrafts && drafts.length
-  ? `${drafts.length > 1 ? drafts.slice(0, -1).join(', ') + ' and ' : ''}${drafts[drafts.length - 1]} ${drafts.length > 1 ? 'are' : 'is'} DRAFT FOR OPERATOR APPROVAL.`
-  : '';
-const data = JSON.stringify({ ...G, showDrafts }).replace(/</g, '\\u003c');
+const essays = G.nodes.filter(n => n.type === 'essay').sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 3);
+const date = (value: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T12:00:00Z'));
 ---
-<Page
-  title="Wicked Agile: not just explaining agentic, but bringing the receipts"
-  description={G.hero.sub}
-  bodyClass={draftNote ? 'notes' : undefined}
->
-<a class="skip" href="#graph">Skip to the map</a>
-<Topbar here="agile" />
+<Personal>
 <main id="main">
-<Hero G={G} />
-<Map G={G} />
-<Learn G={G} />
-<Work G={G} draftNote={draftNote} />
+  <section class="intro shell" id="top" aria-labelledby="intro-title">
+    <p class="eyebrow"><span class="name-dot" aria-hidden="true"></span> Mike Parcewski / Wicked Agile</p>
+    <div class="intro-grid">
+      <div><h1 id="intro-title">I build software.<br />{' '}I lead engineers.<br />{' '}<span>I write about the work.</span></h1>
+      <p class="intro-line">And I like to see what happens when an idea has to survive contact with the real world.</p>
+      <a class="text-link intro-link" href="#question-title">Follow a thought <span aria-hidden="true">↓</span></a></div>
+      <aside class="intro-aside" aria-label="A little context"><span class="aside-mark" aria-hidden="true">m.</span><p>Engineering leader.<br />{' '}Hands-on builder.<br />{' '}Occasional teller of<br />{' '}cautionary tales.</p><a href="#about">A little about me <span aria-hidden="true">↘</span></a></aside>
+    </div>
+    <div class="intro-index"><span>A personal collection of</span><a href="#writing">Writing <span>01</span></a><a href="#experiments">Experiments <span>02</span></a><a href="#about">Experience <span>03</span></a></div>
+  </section>
+  <QuestionDesk />
+  <section class="writing shell section-space" id="writing" aria-labelledby="writing-title">
+    <span class="anchor-alias" id="learn"></span><span class="anchor-alias" id="content"></span>
+    <div class="section-top"><p class="eyebrow">01 / The writing</p><a class="text-link" href="https://medium.com/@mike.parcewski">Everything on Medium <span aria-hidden="true">↗</span></a></div>
+    <div class="section-heading"><h2 id="writing-title">Ideas with consequences.</h2><p>I write about how AI changes the work, where authority belongs, and what evidence we need before trusting the result. Occasionally, a fictional company has a very bad day.</p></div>
+    <div class="essay-list">
+      {essays.map((essay, i) => <article class="essay-row"><span class="essay-number" aria-hidden="true">0{i + 1}</span><div><p class="essay-meta"><time datetime={essay.date}>{date(essay.date!)}</time>{essay.mins ? ` · ${essay.mins} min read` : ''}</p><h3><a href={essay.url}>{essay.title}<span aria-hidden="true">↗</span></a></h3><p>{essay.summary}</p></div></article>)}
+    </div>
+  </section>
+  <section class="experiments shell section-space" id="experiments" aria-labelledby="experiments-title">
+    <span class="anchor-alias" id="work"></span>
+    <div class="section-top"><p class="eyebrow">02 / The experiments</p><span class="margin-note">Some questions need more than an essay.</span></div>
+    <div class="section-heading"><h2 id="experiments-title">Things I’m making.</h2><p>Two places to explore ideas by putting them to work. Different forms, the same curiosity.</p></div>
+    <div class="experiment-grid">
+      <article class="experiment labs-experiment">
+        <div class="experiment-art lab-art" aria-hidden="true"><span class="art-label">QUESTION → WORKING SYSTEM</span><div class="lab-loop"><span>Context</span><i>→</i><span>Execution</span><i>→</i><span>Evidence</span></div><div class="lab-boundary">Permissions · review · human control</div><span class="art-caption">Responsibility needs a system around it.</span></div>
+        <div class="experiment-copy"><p class="eyebrow">Agent execution / Open source</p><h3>Wicked Labs</h3><p>My experiments in what it takes to put agents to work: context, orchestration, permissions, isolation, review, evidence, and human control.</p><p>The Wicked projects implement those patterns. You can inspect the controls, run the tools, and see how the pieces fit together.</p><a class="text-link" href="https://wickedlabs.ai/">Explore Wicked Labs <span aria-hidden="true">↗</span></a></div>
+      </article>
+      <article class="experiment bits-experiment">
+        <a class="experiment-art bits-art" href="https://bits.wickedagile.com/the-work-factory/" aria-label="Play The Work: the one-shift factory"><span class="art-label">QUESTION → SOMETHING YOU CAN PLAY</span><div class="bit-factory" aria-hidden="true"><span class="factory-building"><i></i><i></i><i></i></span><span class="factory-belt"><i></i><i></i><i></i><i></i></span><span class="play-mark">▶</span></div><span class="art-caption">The Work: the one-shift factory <span aria-hidden="true">↗</span></span></a>
+        <div class="experiment-copy"><p class="eyebrow">Interactive pieces / Playable ideas</p><h3>Wicked Bits</h3><p>My experiments in explaining ideas through interaction. Things to explore, play with, and occasionally break on purpose.</p><p>Start with <em>The Work</em>: a playable factory where you give a crew a job, trip the production line, and teach the next shift.</p><a class="text-link" href="https://bits.wickedagile.com/">Explore Wicked Bits <span aria-hidden="true">↗</span></a></div>
+      </article>
+    </div>
+  </section>
+  <section class="about shell section-space" id="about" aria-labelledby="about-title">
+    <div><p class="eyebrow">03 / A little context</p><h2 id="about-title">The person<br />{' '}behind the wicked.</h2></div>
+    <div class="about-copy"><p class="about-lead">I’m Mike, a Managing Director at Accenture, leading Forward Deployed Engineering across the Americas.</p><p>Much of my work starts with understanding how a business actually operates: the systems, the people, the exceptions, and the things nobody thought to put in the diagram.</p><p>I build software and lead engineers. I’m interested in how AI changes both—and in the engineering needed to make that change useful.</p><p>Wicked Agile is my personal home for that curiosity: the writing, the experiments, and the connections between them.</p><div class="about-links"><a class="text-link" href="https://www.linkedin.com/in/formike">Find me on LinkedIn ↗</a><a class="text-link" href="https://github.com/mikeparcewski">See what I’m building ↗</a></div></div>
+  </section>
 </main>
-<Footer repo="https://github.com/mikeparcewski/wickedagile" />
-<script type="application/json" id="graph-data" set:html={data}></script>
-<script src="../scripts/map.js"></script>
-<script src="../scripts/braid-run.js"></script>
-</Page>
+</Personal>

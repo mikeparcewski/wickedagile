@@ -9,19 +9,11 @@ __      _(_) ___| | _____  __| | __ _  __ _(_) | ___
 
 # wickedagile.com
 
-The company site: **not just explaining agentic, but bringing the receipts.** Essays and interactive pieces on AI
-and how software gets built, each one a thread into the wicked tools that do the work and keep the record. Four
-frames that snap:
+Mike Parcewski’s personal home: writing on Medium, experiments at Wicked Labs and Wicked Bits, and the connections between them.
 
-| Frame | What |
-|---|---|
-| `#home` | The hero: the decided headline and sub-line (the curated file's `hero`) and the braid art, drawn in code. Its Work line runs on to "Follow a thread". |
-| `#graph` | "Follow a thread": the map of Learn (left) and Work (right), with the threads as coloured routes. The thread questions, the Learn and Work checkboxes, the type pills, the side panel (a strip and a Details sheet on phones). |
-| `#learn` | The writing and the bits, newest first: the featured piece, cards with covers drawn in code, Show all. |
-| `#work` | The lab's showcase: wicked-studio and the Wicked AI Platform placeholder, crew, garden and estate, Get started with Copy, Under the hood. |
+The homepage leads with Mike, an interactive question desk, the three newest Medium essays, two peer experiments, and his background. It keeps the Wicked typography, dark/light themes, and a complete no-JavaScript reading path.
 
-The header is wicked-web's family `Topbar` (`here="agile"`) and the footer is the family `Footer`. The site is the
-build of the approved design (`DES-SITES-V2` rev 10.2-final, build brief B3).
+The existing interactive map lives at **`/connections/`**. It retains the four frames (intro, graph, writing/bits, and Labs showcase), filters, threads, keyboard navigation, and detail panels. Previously shared map query links from the home route redirect to the new path. The graph’s source and behavior documentation below apply to that page.
 
 ## How it's built
 
@@ -90,3 +82,9 @@ Linux against the seed build:
 GitHub Pages, from `.github/workflows/pages.yml`: on every push to `main`, nightly (so a new post or bit publishes
 without a PR) and by hand. The deploy build fetches the live sources, runs the graph build and the layout audit
 (the oracle and the frame rule), then publishes `dist/`. The custom domain is `public/CNAME` (`wickedagile.com`).
+
+## Profile preview (December 2026)
+
+The homepage introduces Mike, links his writing on Medium, and presents Wicked Labs and Wicked Bits as peer experiments. The interactive question desk connects all three. The existing map remains at `/connections/`; old map query links redirect there, and its behavior tests exercise that route.
+
+This change is held on a review branch. Do not merge it or deploy it until Mike approves the site preview. Local preview: `npm ci`, `npm run build`, then `ASTRO_PREVIEW_BACKGROUND=1 npm run preview -- --host 127.0.0.1 --port 4336`. The profile homepage has responsive, keyboard, theme, no-JavaScript, and legacy-link checks in `tests/e2e/personal.spec.ts`.

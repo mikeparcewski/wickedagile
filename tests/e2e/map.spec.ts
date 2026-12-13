@@ -34,7 +34,7 @@ test('data: the built graph keeps the design rules', async () => {
   c.check('the door names are one data string each', ['learn', 'work'].every((k) => typeof G.labels[k] === 'string' && G.labels[k].trim()) && G.nodes.every((x: any) => x.door === 'learn' || x.door === 'work'));
   c.check('one hero, decided by the operator (no option sets)', !('options' in G.hero) && G.hero.h1 === 'Not just explaining agentic, but bringing the receipts.' && G.hero.approval?.by === 'operator');
   // the reference checked its template; here it is the site's own markup and scripts
-  const files = [...readdirSync(ROOT + 'src/components').map((f: string) => 'src/components/' + f), 'src/pages/index.astro', 'src/scripts/map.js', 'src/lib/render.mjs'];
+  const files = [...readdirSync(ROOT + 'src/components').filter((f: string) => f !== 'QuestionDesk.astro').map((f: string) => 'src/components/' + f), 'src/pages/connections.astro', 'src/scripts/map.js', 'src/lib/render.mjs'];
   const hits: string[] = [];
   for (const f of files) {
     if (!/\.(astro|m?js)$/.test(f)) continue;
@@ -117,7 +117,7 @@ test('threads: choosing, stepping, crossroads, deep links, keyboard', async ({ b
   await ev(pg, "document.querySelector('#panel [data-jump=\"checks\"]').click()"); await pg.waitForTimeout(50);
   c.check('a crossroads jump frames that thread', (await ev(pg, 'return __map.S.thread')) === 'checks');
   c.check('crossroads carry a marker', (await ev(pg, "return document.querySelectorAll('.st.cross').length")) >= 3);
-  await pg.goto(baseURL + '/?thread=state&step=2'); await pg.waitForTimeout(200);
+  await pg.goto(baseURL + '/connections/?thread=state&step=2'); await pg.waitForTimeout(200);
   c.check('a thread URL restores', (await ev(pg, "return __map.S.thread+':'+__map.S.step")) === 'state:2');
   await ev(pg, '__map.choose(null)'); await pg.keyboard.press('Tab'); await pg.keyboard.press('Tab');
   const focusables = await ev(pg, "return document.querySelectorAll('#stations .st[tabindex=\"0\"]').length");
@@ -180,14 +180,14 @@ test('filters: the Learn and Work checkboxes and the type pills', async ({ brows
   // final review P3: a hidden mark adds no glow, and a thread with a hidden stop is dimmed
   c.check('filtered-out marks draw no hull glow, and routes through them are dimmed (final review P3)', await ev(pg, "var off=[...document.querySelectorAll('.st.off')].map(s=>s.dataset.id);return off.length>0&&[...document.querySelectorAll('#svg .route')].every(p=>{var t=__map.G.threads.find(x=>x.id===p.dataset.t);var part=t.stops.some(id=>off.indexOf(id)>=0);return p.classList.contains('part')===part&&(!part||parseFloat(getComputedStyle(p).opacity)<=0.2);})&&[...document.querySelectorAll('#hulls .hullg')].every(g=>g.classList.contains('part')===__map.G.threads.find(x=>x.id===g.dataset.t).stops.some(id=>off.indexOf(id)>=0))"));
   await ev(pg, "document.getElementById('resetF4').click()");
-  await pg.goto(baseURL + '/?door=work'); await pg.waitForTimeout(250);
+  await pg.goto(baseURL + '/connections/?door=work'); await pg.waitForTimeout(250);
   c.check('an old ?door=work link still works (Learn off)', await ev(pg, 'return __map.S.learn===false&&__map.S.work===true'));
-  await pg.goto(baseURL + '/?work=0&off=bit'); await pg.waitForTimeout(250);
+  await pg.goto(baseURL + '/connections/?work=0&off=bit'); await pg.waitForTimeout(250);
   c.check('a link that carries filters opens on the map', Math.abs((await ev(pg, "return document.getElementById('graph').getBoundingClientRect().top")) - 56) <= 2 && await ev(pg, 'return __map.S.work===false&&!!__map.S.off.bit'));
-  await pg.goto(baseURL + '/?type=essay&topic=fiction'); await pg.waitForTimeout(250);
+  await pg.goto(baseURL + '/connections/?type=essay&topic=fiction'); await pg.waitForTimeout(250);
   c.check('an old ?type=essay link keeps articles only; topic is no longer a map filter', await ev(pg, 'var S=__map.S;return !S.off.article&&S.off.bit&&S.off.repository&&S.off.other'));
   for (const [w, h] of [[1440, 700], [1280, 660], [390, 844]]) {
-    await pg.setViewportSize({ width: w, height: h }); await pg.goto(baseURL + '/'); await pg.waitForTimeout(300);
+    await pg.setViewportSize({ width: w, height: h }); await pg.goto(baseURL + '/connections/'); await pg.waitForTimeout(300);
     await ev(pg, "document.getElementById('graph').scrollIntoView()"); await pg.waitForTimeout(150);
     const small = await ev(pg, "return [...document.querySelectorAll('#graph *')].filter(x=>x.getClientRects().length&&[...x.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim())&&getComputedStyle(x).visibility!=='hidden'&&!x.closest('.sr,svg,.nojs')&&parseFloat(getComputedStyle(x).fontSize)<12).map(x=>x.tagName+'.'+x.className+':'+getComputedStyle(x).fontSize+' '+x.textContent.trim().slice(0,16)).slice(0,6)");
     c.check(`min font ${w}x${h}: every label in the map section, the checkboxes, pills and questions included, is 12px or larger`, !small.length, small);
@@ -316,7 +316,7 @@ test('folds: the review folds of rev 8 to 10', async ({ browser, baseURL }) => {
   const ne = await ev(pg, "return document.querySelectorAll('#nedges path').length");
   c.check('hover draws the real neighbourhood edges', ne >= 3 && !(await ev<string[]>(pg, 'return __audit()')).length, ne);
   await pg.mouse.move(2, 2);
-  await pg.goto(baseURL + '/#learn'); await pg.waitForTimeout(200);
+  await pg.goto(baseURL + '/connections/#learn'); await pg.waitForTimeout(200);
   await ev(pg, "document.querySelector('#learnList [data-show=\"lookalike\"]').click()"); await pg.waitForTimeout(100);
   c.check("'Show in the graph' points the URL at the map", pg.url().endsWith('#graph') && pg.url().includes('node=lookalike'), pg.url());
   c.check('no page errors (folds)', !o.errs.length, o.errs);

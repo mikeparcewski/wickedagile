@@ -49,7 +49,7 @@ for (const [w, hgt] of [[1440, 700], [1280, 660], [820, 1180], [390, 844]] as [n
     const ft: any = await ev(pg, "var f=document.querySelectorAll('footer'),r=f[0]&&f[0].getBoundingClientRect();return [f.length, f[0]&&f[0].className, !!document.querySelector('footer.family-byline, footer.byline'), r?[Math.round(r.left), Math.round(r.right)]:null, f[0]&&f[0].parentElement.tagName]");
     c.check(`${w}x${hgt}: one footer, the family footer, spanning the page after the four frames`, ft[0] === 1 && /\bfooter\b/.test(ft[1]) && !ft[2] && ft[3][0] <= 1 && ft[3][1] >= w - 1 && ft[4] === 'BODY', ft);
     // review r1: the skip link, once focused, shows above the fixed header
-    await pg.goto(baseURL!.replace(/\/$/, '') + '/'); await pg.waitForTimeout(200); await pg.keyboard.press('Tab');
+    await pg.goto(baseURL!.replace(/\/$/, '') + '/connections/'); await pg.waitForTimeout(200); await pg.keyboard.press('Tab');
     const sk: any = await ev(pg, "var a=document.activeElement,r=a.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return [a.className, !!hit&&(hit===a||a.contains(hit)), r.top>=0]");
     c.check(`${w}x${hgt}: the first Tab shows the skip link, above the header`, sk[0] === 'skip' && sk[1] && sk[2], sk);
     if (w === 1440) {   // review r2: a resize that hides nothing leaves focus on the (fixed) skip link
